@@ -1,0 +1,43 @@
+services:
+
+  mysql:
+    image: mysql:8
+    container_name: furni-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: furnicommerce
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./furnicommerce-businesslogic
+    container_name: furni-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    volumes:
+      - "D:/PROJECT DAC/DacProject/app/public/images:/app/images"
+
+  frontend:
+    build: ./furnicommerce-web
+    container_name: furni-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  mysql_data:
+    name: furnicommerce_mysql_data

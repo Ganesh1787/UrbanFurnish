@@ -1,65 +1,75 @@
 package com.app.dto;
 
-import javax.persistence.Column;
+import com.app.pojos.Role;
 
 public class UserDTO {
-	@Column(length = 20, nullable = false)
-	private String firstName;
-	@Column(length = 20, nullable = false)
-	private String lastName;
-	@Column(length = 30, nullable = false, unique = true)
-	private String email;
-	@Column(length = 20)
-	private String phone;
-	
-	public UserDTO() {
-		System.out.println("in ctor of "+getClass().getName());
+
+    private Integer id;          // DB identifier (safe to expose)
+    private String firstName;
+    private String lastName;
+    private String email;
+    private String phone;
+    private Role role;
+
+    public UserDTO() {
+    }
+
+    public UserDTO(Integer id, String firstName, String lastName,
+                   String email, String phone, Role role) {
+        this.id = id;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.phone = phone;
+        this.role = role;
+    }
+
+    public Integer  getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+	public Role getRole() {
+		return role;
 	}
 
-	public UserDTO(String firstName, String lastName, String email, String phone) {
-		super();
-		this.firstName = firstName;
-		this.lastName = lastName;
-		this.email = email;
-		this.phone = phone;
+	public void setRole(Role role) {
+		this.role = role;
 	}
-
-	public String getFirstName() {
-		return firstName;
-	}
-
-	public void setFirstName(String firstName) {
-		this.firstName = firstName;
-	}
-
-	public String getLastName() {
-		return lastName;
-	}
-
-	public void setLastName(String lastName) {
-		this.lastName = lastName;
-	}
-
-	public String getEmail() {
-		return email;
-	}
-
-	public void setEmail(String email) {
-		this.email = email;
-	}
-
-	public String getPhone() {
-		return phone;
-	}
-
-	public void setPhone(String phone) {
-		this.phone = phone;
-	}
-
-	@Override
-	public String toString() {
-		return "UserDTO [firstName=" + firstName + ", lastName=" + lastName + ", email=" + email + ", phone=" + phone
-				+ "]";
-	}
-
+    
 }

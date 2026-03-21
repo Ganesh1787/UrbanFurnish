@@ -17,13 +17,50 @@ class ProfileScreen extends Component {
     }
     
     componentDidMount() {
-        this.setState({
-            id: window.localStorage.getItem("user_id"),
-            firstName: window.localStorage.getItem("user_fname"),
-            lastName: window.localStorage.getItem("user_lname"),
-            email: window.localStorage.getItem("user_email"),
-            phone: window.localStorage.getItem("user_phone"),
+      const userId = window.localStorage.getItem("user_id");
+      if (userId && userId !== "undefined") {
+        // Fetch from backend
+        import("../../services/customer/ApiCustomerService").then(({default: ApiCustomerService}) => {
+          ApiCustomerService.getUserDetails(userId)
+            .then(res => {
+              const user = res.data.result;
+              if (user) {
+                this.setState({
+                  id: user.id,
+                  firstName: user.firstName,
+                  lastName: user.lastName,
+                  email: user.email,
+                  phone: user.phone,
+                });
+              } else {
+                this.setState({
+                  id: '',
+                  firstName: '',
+                  lastName: '',
+                  email: '',
+                  phone: '',
+                });
+              }
             })
+            .catch(() => {
+              this.setState({
+                id: '',
+                firstName: '',
+                lastName: '',
+                email: '',
+                phone: '',
+              });
+            });
+        });
+      } else {
+        this.setState({
+          id: '',
+          firstName: '',
+          lastName: '',
+          email: '',
+          phone: '',
+        });
+      }
     }
     
       render(){

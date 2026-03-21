@@ -218,6 +218,30 @@ class ApiCustomerService {
     deleteDelBoy(userId){
         return axios.delete(USER_API_BASE_URL +'/delBoy/'+ userId);
     }
+
+    /**
+     * OAuth Google login
+     * @param {Object} tokenData - Google OAuth token data { token, email, name }
+     */
+    loginWithGoogle(tokenData) {
+        return axios.post(USER_API_BASE_URL + '/oauth/google', tokenData);
+    }
+
+    /**
+     * Send OTP to mobile number
+     * @param {string} phone - Mobile phone number
+     */
+    sendOtpToPhone(phone) {
+        return axios.post(USER_API_BASE_URL + '/otp/send', { phone });
+    }
+
+    /**
+     * Verify OTP and login
+     * @param {Object} otpData - { phone, otp }
+     */
+    verifyOtpLogin(otpData) {
+        return axios.post(USER_API_BASE_URL + '/otp/verify', otpData);
+    }
 }
 
 export default new ApiCustomerService();

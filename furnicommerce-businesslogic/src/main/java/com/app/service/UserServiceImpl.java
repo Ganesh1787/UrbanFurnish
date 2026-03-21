@@ -39,10 +39,16 @@ public class UserServiceImpl implements IUserServices {
 	
 	@Autowired
 	private OrdersRepository orderRepo;
-	
+
 	@Override
 	public User authenticateUser(LoginRequest loginRequest) {
-		return userRepo.authenticateUser(loginRequest.getEmail(), loginRequest.getPassword());
+		String email = loginRequest.getEmail().trim().toLowerCase();
+		String password = loginRequest.getPassword().trim();
+		User user = userRepo.authenticateUser(email, password);
+		if (user == null) {
+			throw new RuntimeException("Invalid credentials");
+		}
+		return user;
 	}
 	@Override
     public List<Integer> findcount() {

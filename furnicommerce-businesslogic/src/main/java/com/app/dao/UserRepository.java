@@ -1,6 +1,7 @@
 package com.app.dao;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -12,7 +13,7 @@ import com.app.pojos.User;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Integer> {
-	@Query("select u from User u where u.email=:em and u.password=:pass")
+	@Query("select u from User u where lower(u.email)=lower(:em) and u.password=:pass")
 	User authenticateUser(@Param("em")String em, @Param("pass")String pass);
 
 	@Query("select u.id from User u where u.role=:rl")
@@ -33,4 +34,10 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 	Integer findAllcountDeliveredOrders();
 	
 	List<User> findByRole(Role role);
+	
+	// OAuth/OTP support methods
+	Optional<User> findByEmail(String email);
+	Optional<User> findByPhone(String phone);
+	boolean existsByEmail(String email);
+	boolean existsByPhone(String phone);
 }

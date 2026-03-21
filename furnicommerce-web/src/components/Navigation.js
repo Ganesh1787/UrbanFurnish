@@ -3,9 +3,13 @@ import logo from './logo.jpg';
 import React, { Component } from 'react';
 import ApiCustomerService from "../services/customer/ApiCustomerService";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import { faShoppingCart, faSignOutAlt } from '@fortawesome/free-solid-svg-icons';
 
 class Navigation extends Component {
+    handleLogout = () => {
+      window.localStorage.clear();
+      window.location.href = '/login';
+    }
   /**
    * Navigation bar component (site header/navigation)
    *
@@ -36,21 +40,27 @@ class Navigation extends Component {
 onChange = (e) =>
         this.setState({ [e.target.name]: e.target.value });
 
-componentDidMount() {
-  // on mount, determine login status and load categories
-  this.getStatus();
+  _isMounted = false;
+  componentDidMount() {
+    this._isMounted = true;
+    this.getStatus();
+    this.reloadCategoryList();
+  }
 
- this.reloadCategoryList()
-}
+  componentWillUnmount() {
+    this._isMounted = false;
+  }
 
 /**
  * Fetch categories from backend and set into state
  */
 reloadCategoryList() {
-  ApiCustomerService.fetchAllCategory()
-  .then((res) => {
-      this.setState({category : res.data.result})
-  });
+    ApiCustomerService.fetchAllCategory()
+      .then((res) => {
+        if (this._isMounted) {
+          this.setState({category : res.data.result})
+        }
+      });
 
 }
 
@@ -88,22 +98,20 @@ selectcategory(id, name) {
   render(){
     return (
       <div className="Homepage">
-      <nav className="navbar navbar-expand-lg" style={{ backgroundColor: "black"}}>
-        <div className="container-fluid text-white">
+      <nav className="navbar navbar-expand-lg" style={{ backgroundColor: "black", minHeight: '60px', padding: '0' }}>
+        <div className="container-fluid text-white" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px' }}>
           { window.localStorage.getItem("user_role") !== 'DELIVERY_BOY' &&
             window.localStorage.getItem("user_role") !== 'ADMIN' &&
             window.localStorage.getItem("user_role") !== 'SUPPLIER' &&
-            <a href="/home">
-            <a className="navbar-brand">
-            <img src={logo} class="img-fluid" alt="Logo" width="70px" height="70px"/>
+            <a href="/home" className="navbar-brand" style={{ display: 'flex', alignItems: 'center', height: '60px' }}>
+              <img src={logo} className="img-fluid" alt="Logo" style={{ width: '48px', height: '48px', marginRight: '10px' }}/>
             </a>
-          </a>
           }
 
           { window.localStorage.getItem("user_role") == 'DELIVERY_BOY' &&
             <Link to="/deliveryboyhome">
             <a className="navbar-brand">
-            <img src={logo} class="img-fluid" alt="Logo" width="70px" height="70px"/>
+            <img src={logo} className="img-fluid" alt="Logo" width="70px" height="70px"/>
             </a>
           </Link>
           }
@@ -111,7 +119,7 @@ selectcategory(id, name) {
           { window.localStorage.getItem("user_role") == 'ADMIN' &&
             <Link to="/adminhome">
             <a className="navbar-brand">
-            <img src={logo} class="img-fluid" alt="Logo" width="70px" height="70px"/>
+            <img src={logo} className="img-fluid" alt="Logo" width="70px" height="70px"/>
             </a>
           </Link>
           }
@@ -119,7 +127,7 @@ selectcategory(id, name) {
         { window.localStorage.getItem("user_role") == 'SUPPLIER' &&
             <Link to="/supplierhome">
             <a className="navbar-brand">
-            <img src={logo} class="img-fluid" alt="Logo" width="70px" height="70px"/>
+            <img src={logo} className="img-fluid" alt="Logo" width="70px" height="70px"/>
             </a>
           </Link>
           }
@@ -134,7 +142,7 @@ selectcategory(id, name) {
             aria-label="Toggle navigation">
             <span className="navbar-toggler-icon"></span>
           </button>
-          <div className="collapse navbar-collapse" id="navbarSupportedContent">
+          <div className="collapse navbar-collapse" id="navbarSupportedContent" style={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
             <ul className="navbar-nav me-auto mb-2 mb-lg-0">
               { window.localStorage.getItem("user_role") !== 'DELIVERY_BOY' &&
                 window.localStorage.getItem("user_role") !== 'ADMIN' &&
@@ -179,7 +187,7 @@ selectcategory(id, name) {
                   <li><a class="dropdown-item" href="/myaccount/changeaddress">Change Address</a></li>
                   <li><a class="dropdown-item" href="/myaccount/orderhistory">Order History</a></li>
                   <li><hr class="dropdown-divider"/></li>
-                  <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                  <li><button className="dropdown-item" onClick={this.handleLogout}>Logout</button></li>
                 </ul>
                 </h5> 
             </li>
@@ -273,28 +281,37 @@ selectcategory(id, name) {
             </ul>
             }
 
-            <ul className="nav justify-content-end">
+            <ul className="nav justify-content-end" style={{ display: 'flex', alignItems: 'center', marginBottom: 0 }}>
+              {this.state.st && (
+                <li className="nav-item" style={{ display: 'flex', alignItems: 'center', marginLeft: 'auto' }}>
+                  <button className="btn btn-danger" style={{marginLeft: '10px', height: '32px', width: '32px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%'}} onClick={this.handleLogout} title="Logout">
+                    <FontAwesomeIcon icon={faSignOutAlt} style={{ fontSize: '18px' }} />
+                  </button>
+                </li>
+              )}
               { window.localStorage.getItem("user_role") !== 'DELIVERY_BOY' &&
               window.localStorage.getItem("user_role") !== 'ADMIN' &&
               window.localStorage.getItem("user_role") !== 'SUPPLIER' &&
               <Link to="/cart">
-                <li class="nav-link">
-                  <a href="#" class="cart position-relative d-inline-flex" aria-label="View your shopping cart">
-                    <h5><i class="fas fa fa-shopping-cart fa-lg"  >Cart</i></h5>
-                    <span class="cart-basket d-flex align-items-center justify-content-center">
-                    {window.localStorage.getItem("cart_size")}
+                <li className="nav-item" style={{ display: 'flex', alignItems: 'center', marginLeft: '10px' }}>
+                  <span className="cart position-relative d-inline-flex" aria-label="View your shopping cart" style={{ display: 'flex', alignItems: 'center' }}>
+                    <FontAwesomeIcon icon={faShoppingCart} style={{ fontSize: '24px', marginRight: '6px' }} />
+                    <span className="cart-basket d-flex align-items-center justify-content-center" style={{ fontSize: '16px', fontWeight: 'bold', color: '#fff', background: '#dc3545', borderRadius: '50%', width: '24px', height: '24px', justifyContent: 'center', alignItems: 'center', marginLeft: '2px' }}>
+                      {window.localStorage.getItem("cart_size")}
                     </span>
-                  </a>
+                  </span>
+                  <span style={{ marginLeft: '6px', fontSize: '18px', color: '#fff' }}>Cart</span>
                 </li>
-                </Link>
+              </Link>
   }
-            {!this.state.st && 
+             {/* SignUp commented out as per request */}
+            {/* {!this.state.st && 
               <li className="nav-item">
                 <Link to="/create-account">
                   <a className="nav-link"><h5 className="nameColor2">Sign Up</h5></a>
                 </Link>
               </li>
-            }
+            }  */}
               {!this.state.st && 
               <li className="nav-item" >
                 <Link to="/login">

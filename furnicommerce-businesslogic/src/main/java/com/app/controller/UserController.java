@@ -19,6 +19,8 @@ import com.app.pojos.Address;
 import com.app.pojos.User;
 import com.app.service.UserServiceImpl;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/customers")
 @CrossOrigin
@@ -29,15 +31,23 @@ public class UserController {
 	public UserController() {
 		System.out.println("in ctor of "+getClass().getName());
 	}
-	
+
 	@PostMapping("/login")
 	public ResponseDTO<?> authenticateUser(@RequestBody LoginRequest loginRequest){
 		System.out.println("in authenticateUser: "+loginRequest);
-		try {		
+		try {
 			User u = userService.authenticateUser(loginRequest);
-			System.out.println("User : "+u);
-			return new ResponseDTO<>(HttpStatus.OK, "User Added", u);
-		}catch (RuntimeException e) {
+			// DO NOT log u directly, as it triggers lazy loading!
+			System.out.println("User id: " + u.getId() + ", email: " + u.getEmail());
+			Map<String, Object> stringMap = new java.util.HashMap<>();
+			stringMap.put("id", u.getId());
+			stringMap.put("email", u.getEmail());
+			stringMap.put("firstName", u.getFirstName());
+			stringMap.put("lastName", u.getLastName());
+			stringMap.put("role", u.getRole().toString());
+			stringMap.put("phone", u.getPhone());
+			return new ResponseDTO<>(HttpStatus.OK, "User Added", stringMap);
+		} catch (RuntimeException e) {
 			System.out.println("err in authenticateUser : "+e);
 			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "User Not Added", null);
 		}

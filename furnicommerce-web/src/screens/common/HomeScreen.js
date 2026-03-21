@@ -31,17 +31,19 @@ class HomeScreen extends Component {
     }
 
     componentDidMount() {
-        let size = JSON.parse(window.localStorage.getItem("cart_size"))
+        let sizeRaw = window.localStorage.getItem("cart_size");
+        let size = sizeRaw && sizeRaw !== "undefined" ? JSON.parse(sizeRaw) : null;
         if (size === null)
-            JSON.stringify(window.localStorage.setItem("cart_size", 0));
+            window.localStorage.setItem("cart_size", 0);
         if (size !== null)
-            JSON.stringify(window.localStorage.setItem("cart_size", size));
+            window.localStorage.setItem("cart_size", size);
 
-        let uId = JSON.parse(window.localStorage.getItem("user_id"))
+        let uIdRaw = window.localStorage.getItem("user_id");
+        let uId = uIdRaw && uIdRaw !== "undefined" ? JSON.parse(uIdRaw) : null;
         if (uId === null)
-            JSON.stringify(window.localStorage.setItem("user_id", 9999));
+            window.localStorage.setItem("user_id", 9999);
         if (uId !== null)
-            JSON.stringify(window.localStorage.setItem("user_id", uId));
+            window.localStorage.setItem("user_id", uId);
 
         this.reloadCategoryList();
         this.reloadProductsList();

@@ -40,24 +40,42 @@ public class User extends BaseEntity{
 		this.phone = phone;
 	}
 
-	@OneToMany(mappedBy = "selectedUser", cascade = CascadeType.ALL, orphanRemoval = true)
-	List<OrderDetails> orderDetails = new ArrayList<>();
-	
-	@OneToMany(mappedBy = "selectedCustomer", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OneToMany(mappedBy = "selectedUser",
+	           cascade = CascadeType.ALL,
+	           orphanRemoval = true,
+	           fetch = FetchType.LAZY)
 	@JsonIgnore
-	List<Orders> orders = new ArrayList<>();
-	
-	@OneToMany(mappedBy = "selectedDeliveryBoy", cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonIgnore
-	List<Orders> order = new ArrayList<>();
-	
-	@OneToMany(mappedBy = "selectedDeliveryBoyForPayment", cascade = CascadeType.ALL, orphanRemoval = true)
-	@JsonIgnore
-	List<Payment> payments = new ArrayList<>();
+	private List<OrderDetails> orderDetails = new ArrayList<>();
 
-	@OneToOne(mappedBy = "currentUser", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OneToMany(mappedBy = "selectedCustomer",
+	           cascade = CascadeType.ALL,
+	           orphanRemoval = true,
+	           fetch = FetchType.LAZY)
 	@JsonIgnore
-	Supplier supplier = new Supplier();
+	private List<Orders> order = new ArrayList<>();
+
+	@OneToMany(mappedBy = "selectedDeliveryBoy",
+	           cascade = CascadeType.ALL,
+	           orphanRemoval = true,
+	           fetch = FetchType.LAZY)
+	@JsonIgnore
+	private List<Orders> deliveryOrders = new ArrayList<>();
+
+	@OneToMany(mappedBy = "selectedDeliveryBoyForPayment",
+	           cascade = CascadeType.ALL,
+	           orphanRemoval = true,
+	           fetch = FetchType.LAZY)
+	@JsonIgnore
+	private List<Payment> payments = new ArrayList<>();
+
+	@OneToOne(mappedBy = "currentUser",
+	          cascade = CascadeType.ALL,
+	          orphanRemoval = true,
+	          fetch = FetchType.LAZY)
+	@JsonIgnore
+	private Supplier supplier;
+  
+
 	
 	public String getFirstName() {
 		return firstName;
@@ -117,11 +135,11 @@ public class User extends BaseEntity{
 	}
 
 	public List<Orders> getOrders() {
-		return orders;
+		return order;
 	}
 
 	public void setOrders(List<Orders> orders) {
-		this.orders = orders;
+		this.order = orders;
 	}
 
 	public List<Orders> getOrder() {
@@ -150,8 +168,11 @@ public class User extends BaseEntity{
 
 	@Override
 	public String toString() {
-		return "User [firstName=" + firstName + ", lastName=" + lastName + ", email=" + email + ", role=" + role
-				+ ", phone=" + phone + "]";
+		return "User [firstName=" + firstName + ", lastName=" + lastName + ", email=" + email + ", password=" + password
+				+ ", role=" + role + ", phone=" + phone + ", orderDetails=" + orderDetails + ", order=" + order
+				+ ", deliveryOrders=" + deliveryOrders + ", payments=" + payments + ", supplier=" + supplier + "]";
 	}
+
+	
 	
 }
