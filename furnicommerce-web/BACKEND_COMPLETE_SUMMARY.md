@@ -1,5 +1,5 @@
 # Backend Files Placed in `com.app` Package
-
+only for mindmap
 This folder contains the backend stubs and SQL scripts created under the `com.app` package structure so you can integrate them into your existing project.
 
 Files created:
