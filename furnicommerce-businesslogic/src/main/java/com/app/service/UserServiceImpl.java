@@ -1,11 +1,18 @@
 package com.app.service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.app.dao.AddressRepository;
 import com.app.dao.CategoryRepository;
@@ -13,6 +20,7 @@ import com.app.dao.OrdersRepository;
 import com.app.dao.SupplierRepository;
 import com.app.dao.UserRepository;
 import com.app.dto.LoginRequest;
+import com.app.dto.SignupRequest;
 import com.app.dto.UserDTO;
 import com.app.pojos.Address;
 import com.app.pojos.Category;
@@ -25,6 +33,10 @@ import com.app.pojos.User;
 @Service
 @Transactional
 public class UserServiceImpl implements IUserServices {
+	private static final String BCRYPT_PREFIX = "{bcrypt}";
+	private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);
+	private final String dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
+
 	@Autowired
 	private UserRepository userRepo;
 	
@@ -42,13 +54,58 @@ public class UserServiceImpl implements IUserServices {
 
 	@Override
 	public User authenticateUser(LoginRequest loginRequest) {
-		String email = loginRequest.getEmail().trim().toLowerCase();
-		String password = loginRequest.getPassword().trim();
-		User user = userRepo.authenticateUser(email, password);
-		if (user == null) {
-			throw new RuntimeException("Invalid credentials");
+		String email = loginRequest.getEmail();
+		String password = loginRequest.getPassword();
+		if (email == null || email.length() > 254 || !isSupportedPassword(password)) {
+			throw invalidCredentials();
+		}
+		User user = userRepo.findByEmailIgnoreCase(email.trim()).orElse(null);
+		if (!matchesPassword(user, password)) {
+			throw invalidCredentials();
+		}
+		String storedPassword = user.getPassword();
+		if (!storedPassword.startsWith(BCRYPT_PREFIX)
+				&& userRepo.replacePassword(user.getId(), storedPassword, encodePassword(password)) != 1) {
+			throw invalidCredentials();
 		}
 		return user;
+	}
+
+	@Transactional(readOnly = true)
+	public User findSessionUser(Integer userId) {
+		return userId == null ? null : userRepo.findById(userId).orElse(null);
+	}
+
+	private boolean matchesPassword(User user, String password) {
+		String stored = user == null || user.getRole() == null ? null : user.getPassword();
+		if (stored != null && stored.startsWith(BCRYPT_PREFIX)) {
+			return passwordEncoder.matches(password, stored.substring(BCRYPT_PREFIX.length()));
+		}
+		passwordEncoder.matches(password, dummyPasswordHash);
+		return stored != null && stored.length() <= 20
+				&& !stored.equals("oauth-" + user.getEmail())
+				&& !stored.equals("otp-" + user.getPhone())
+				&& (stored.equals(password) || stored.equals(password.trim()));
+	}
+
+	private ResponseStatusException invalidCredentials() {
+		return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+	}
+
+	private boolean isSupportedPassword(String password) {
+		return password != null && !password.trim().isEmpty() && password.length() <= 72
+				&& password.getBytes(StandardCharsets.UTF_8).length <= 72;
+	}
+
+	private String encodePassword(String password) {
+		return BCRYPT_PREFIX + passwordEncoder.encode(password);
+	}
+
+	private String encodeNewPassword(String password) {
+		if (!isSupportedPassword(password) || password.length() < 8) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use at least 8 characters and at most 72 bytes");
+		}
+		return encodePassword(password);
 	}
 	@Override
     public List<Integer> findcount() {
@@ -71,14 +128,26 @@ public class UserServiceImpl implements IUserServices {
 
     }
 	@Override
-	public String createAccount(User user) {
-		User u = userRepo.save(user);
+	public String createAccount(SignupRequest request, Role role) {
+		createUserWithAddress(request, role);
+		return "SignUp successfully";
+	}
+
+	private User createUserWithAddress(SignupRequest request, Role role) {
+		User user = new User(request.getFirstName().trim(), request.getLastName().trim(),
+				request.getEmail().trim().toLowerCase(Locale.ROOT), encodeNewPassword(request.getPassword()),
+				role, request.getPhone());
+		try {
+			userRepo.saveAndFlush(user);
+		} catch (DataIntegrityViolationException e) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "This account could not be created", e);
+		}
 		Address add = new Address();
 		add.setCity("Pune");
 		add.setState("Maharashtra");
-		add.setCurrentUser(u);
+		add.setCurrentUser(user);
 		addressrepo.save(add);
-		return "SignUp successfully";
+		return user;
 	}
 	
 	@Override
@@ -91,10 +160,14 @@ public class UserServiceImpl implements IUserServices {
 	}
 	
 	@Override
-	public String changePassword(int userId, String pwd) {
-		User u = userRepo.findById(userId).get();
-		u.setPassword(pwd);
-		return "Password Changed successfully";
+	public void changePassword(int userId, String currentPassword, String newPassword) {
+		User user = userRepo.findById(userId).orElse(null);
+		if (!isSupportedPassword(currentPassword) || !matchesPassword(user, currentPassword)) {
+			throw invalidCredentials();
+		}
+		if (userRepo.replacePassword(userId, user.getPassword(), encodeNewPassword(newPassword)) != 1) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "The password has already changed");
+		}
 	}
 	
 	@Override
@@ -129,14 +202,8 @@ public class UserServiceImpl implements IUserServices {
 	}
 	
 	@Override
-	public int addSupplierAccount(String categoryName, User user) {
-		
-		User u = userRepo.save(user);
-		Address add = new Address();
-		add.setCity("Pune");
-		add.setState("Maharashtra");
-		add.setCurrentUser(u);
-		addressrepo.save(add);
+	public int addSupplierAccount(String categoryName, SignupRequest request) {
+		User u = createUserWithAddress(request, Role.SUPPLIER);
 		
 		Category c = new Category();
 		c.setCategoryName(categoryName);

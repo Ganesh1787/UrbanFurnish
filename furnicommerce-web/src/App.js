@@ -1,4 +1,5 @@
 import './App.css';
+import { useEffect, useState } from 'react';
 import {BrowserRouter as Router, Redirect, Route, Switch} from 'react-router-dom'
 import HomeScreen from './screens/common/HomeScreen';
 import CreateAccountScreen from './screens/customer/CreateAccountScreen';
@@ -47,6 +48,7 @@ import AddAddressScreen from './screens/admin/AddAdressScreen';
 import SupplierAddress from './screens/admin/SupplierAddressScreen';
 import ShowProductsBySupplierScreen from './screens/admin/ShowProductsBySupplierScreen'
 import Footer from "./components/Footer";
+import ApiCustomerService, { forgetUser, rememberUser } from './services/customer/ApiCustomerService';
   import AddProductScreen1 from '../src/screens/supplier/AddProductScreen1';
 
  
@@ -58,6 +60,28 @@ import Footer from "./components/Footer";
  * - No props. Returns the main layout (content area + footer).
  */
 function App() {
+  const [checkingSession, setCheckingSession] = useState(
+    () => window.localStorage.getItem('status') === 'true'
+  );
+
+  useEffect(() => {
+    if (window.localStorage.getItem('status') !== 'true') return;
+    let active = true;
+    ApiCustomerService.getSession()
+      .then(({ data }) => {
+        if (active) rememberUser(data.result);
+      })
+      .catch(() => {
+        if (active) forgetUser();
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  if (checkingSession) return <p className="container py-4" role="status">Checking sign-in…</p>;
+
   return (
     <div className="page-container">
     <div className="content-wrap">

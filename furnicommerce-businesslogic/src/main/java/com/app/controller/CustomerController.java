@@ -227,17 +227,6 @@ public class CustomerController {
 		}
 	}
 	
-	@GetMapping("/cartupdate/{userId}")
-	public ResponseDTO<?> updateCartItems(@PathVariable int userId){
-		System.out.println("in updateCartItems: "+userId);
-		try {		
-			return new ResponseDTO<>(HttpStatus.OK, "Cart Updated", custService.updateCartItems(userId));
-		}catch (RuntimeException e) {
-			System.out.println("err in updateCartItems : "+e);
-			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "Cart Not Updated", null);
-		}
-	}
-	
 	@GetMapping("/deliveredorder/{orderId}")
 	public ResponseDTO<?> deliveredOrder(@PathVariable int orderId){
 		System.out.println("in shipOrder: "+orderId);

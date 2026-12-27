@@ -1,6 +1,40 @@
 import axios from 'axios';
 
-const USER_API_BASE_URL = 'http://localhost:8080/customers';
+const API_ORIGIN = process.env.REACT_APP_API_ORIGIN || `${window.location.protocol}//${window.location.hostname}:8080`;
+const USER_API_BASE_URL = `${API_ORIGIN}/customers`;
+const SESSION_REQUEST = { withCredentials: true, timeout: 10000 };
+
+const HOME_BY_ROLE = {
+    CUSTOMER: '/home',
+    SUPPLIER: '/supplierhome',
+    DELIVERY_BOY: '/deliveryboyhome',
+    ADMIN: '/adminhome',
+};
+
+export function homeForRole(role) {
+    return HOME_BY_ROLE[role] || '/home';
+}
+
+const SESSION_KEYS = [
+    'status', 'user_id', 'user_fname', 'user_lname', 'user_email', 'user_phone', 'user_role',
+    'cart_size', 'category_id', 'category_name', 'msg', 'product_id', 'searchProductName',
+    'deliveryBoyId', 'orderId', 'orderIdForDetails', 'total_price', 'add', 'address_id', 'addressStatus',
+];
+
+export function rememberUser(user) {
+    const storage = window.localStorage;
+    storage.setItem('user_id', user.id);
+    storage.setItem('user_fname', user.firstName);
+    storage.setItem('user_lname', user.lastName);
+    storage.setItem('user_email', user.email);
+    storage.setItem('user_phone', user.phone ?? '');
+    storage.setItem('user_role', user.role);
+    storage.setItem('status', 'true');
+}
+
+export function forgetUser() {
+    SESSION_KEYS.forEach(key => window.localStorage.removeItem(key));
+}
 
 /**
  * ApiCustomerService
@@ -19,14 +53,18 @@ class ApiCustomerService {
      * @returns {Promise} axios POST promise
      */
     addUser(user) {
-        return axios.post(USER_API_BASE_URL + '/signup/', user);
+        return axios.post(USER_API_BASE_URL + '/signup', user);
+    }
+
+    addDeliveryUser(user) {
+        return axios.post(USER_API_BASE_URL + '/signup/delivery', user, SESSION_REQUEST);
     }
 
     /**
      * Add supplier with category name (used for special signup path)
      */
     addSupplier(categoryName, user) {
-        return axios.put(USER_API_BASE_URL + '/signup/'+categoryName, user);
+        return axios.put(USER_API_BASE_URL + '/signup/' + encodeURIComponent(categoryName), user, SESSION_REQUEST);
     }
 
     /**
@@ -37,21 +75,24 @@ class ApiCustomerService {
         return axios.put(USER_API_BASE_URL + '/edit-profile/' + user.id, user);
     }
 
-    /**
-     * Change user password
-     * @param {string|number} user_id
-     * @param {string} pwd
-     */
-    editUserPassword(user_id, pwd) {
-        return axios.put(USER_API_BASE_URL + '/change_pwd/' + user_id + '/'+pwd);
+    editUserPassword(currentPassword, newPassword) {
+        return axios.put(USER_API_BASE_URL + '/password', { currentPassword, newPassword }, SESSION_REQUEST);
     }
 
     /**
      * Authenticate user (login)
-     * @param {Object} loginRequest - { username, password } or similar
+     * @param {Object} loginRequest - email and password
      */
     fetchUserByLoginrequest(loginRequest) {
-        return axios.post(USER_API_BASE_URL + '/login', loginRequest);
+        return axios.post(USER_API_BASE_URL + '/login', loginRequest, SESSION_REQUEST);
+    }
+
+    getSession() {
+        return axios.get(USER_API_BASE_URL + '/session', SESSION_REQUEST);
+    }
+
+    logout() {
+        return axios.delete(USER_API_BASE_URL + '/session', SESSION_REQUEST);
     }
 
     /**
@@ -108,8 +149,8 @@ class ApiCustomerService {
         return axios.post(USER_API_BASE_URL + '/cart', cart);
     }
 
-    getCartByUserId(userId){
-        return axios.get(USER_API_BASE_URL + '/cart/'+ userId);
+    getCartByUserId(userId, options){
+        return axios.get(USER_API_BASE_URL + '/cart/'+ userId, options);
     }
 
     deleteCartByUserId(cartId){
@@ -157,10 +198,6 @@ class ApiCustomerService {
     addpaymentDetails(payment) {
         return axios.post(USER_API_BASE_URL+'/payment', payment);
     }  
-
-    updateCartUserId(userId){
-        return axios.get( USER_API_BASE_URL + '/cartupdate/'+ userId);
-    }
 
     fetchOrdersListDeliveryBoy(delivery_boy_id) {
         return axios.get(USER_API_BASE_URL + '/ordersfoedb/' + delivery_boy_id);
@@ -219,29 +256,6 @@ class ApiCustomerService {
         return axios.delete(USER_API_BASE_URL +'/delBoy/'+ userId);
     }
 
-    /**
-     * OAuth Google login
-     * @param {Object} tokenData - Google OAuth token data { token, email, name }
-     */
-    loginWithGoogle(tokenData) {
-        return axios.post(USER_API_BASE_URL + '/oauth/google', tokenData);
-    }
-
-    /**
-     * Send OTP to mobile number
-     * @param {string} phone - Mobile phone number
-     */
-    sendOtpToPhone(phone) {
-        return axios.post(USER_API_BASE_URL + '/otp/send', { phone });
-    }
-
-    /**
-     * Verify OTP and login
-     * @param {Object} otpData - { phone, otp }
-     */
-    verifyOtpLogin(otpData) {
-        return axios.post(USER_API_BASE_URL + '/otp/verify', otpData);
-    }
 }
 
 export default new ApiCustomerService();

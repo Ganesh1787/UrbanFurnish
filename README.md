@@ -11,7 +11,7 @@ UrbanFurnish is a full-stack furniture storefront with tools for the people who 
 | Administrator | Manage suppliers and delivery staff, and review pending and delivered orders. |
 | Delivery staff | Review pending and delivered orders and open their details. |
 
-The project also includes a checkout interface, account and address management, and code for Google sign-in and one-time passwords. See the setup guides below for authentication configuration.
+The project also includes a checkout interface, account and address management, and email-and-password sign-in.
 
 ## Architecture
 
@@ -71,8 +71,12 @@ mvn -f furnicommerce-businesslogic/pom.xml flyway:info
 - **Existing database without Flyway history.** Back up the database and verify that its application tables match the version 1 schema before adopting it. Run `mvn -f furnicommerce-businesslogic/pom.xml flyway:baseline` once, then run `flyway:migrate`. Flyway records the baseline and applies the remaining migrations to the existing tables.
 - **Subsequent releases.** Run `flyway:migrate` and `flyway:validate` before starting the updated backend. Keep applied migrations immutable and add a new numbered SQL file for each schema change.
 
+## Sign-in
+
+Use email and password. Apply the credential-column migration before deploying this version. Existing password accounts upgrade to a hash after a successful sign-in. New accounts and password changes require at least eight characters and accept up to 72 UTF-8 bytes. Accounts created solely through the old Google or SMS flow need a password reset before they can sign in. The app currently has no self-service reset screen.
+
+Use the same hostname for the storefront and backend in development, such as `http://localhost:3000` and `http://localhost:8080`. For another storefront origin, set `URBANFURNISH_WEB_ORIGIN` on the backend. If the backend is served from another port or behind a proxy, set `REACT_APP_API_ORIGIN` when building the frontend.
+
 ## Setup guides
 
-- [Login setup](furnicommerce-web/LOGIN_SETUP_GUIDE.md)
-- [Google OAuth and OTP](furnicommerce-web/README_OAUTH.md)
 - [Backend implementation](furnicommerce-businesslogic/BACKEND_IMPLEMENTATION_GUIDE.md)

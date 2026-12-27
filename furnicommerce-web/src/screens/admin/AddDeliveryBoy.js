@@ -22,7 +22,6 @@ class AddDeliveryBoyScreen extends Component {
       email: '',
       password: '',
       phone: '',
-      role:'DELIVERY_BOY',
       message: ''
   }
     this.registerUser = this.registerUser.bind(this);
@@ -33,7 +32,7 @@ onChange = (e) =>
 
     registerUser = (e) => {
       e.preventDefault();
-      let user = {firstName: this.state.firstName, lastName: this.state.lastName, email: this.state.email, password: this.state.password, phone: this.state.phone, role:this.state.role};
+      let user = {firstName: this.state.firstName, lastName: this.state.lastName, email: this.state.email, password: this.state.password, phone: this.state.phone};
       const regex = /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
       if(!this.state.email || regex.test(this.state.email) === false){
         this.setState({
@@ -41,17 +40,14 @@ onChange = (e) =>
         }); return false;
      
         }
-      ApiCustomerService.addUser(user)
-          .then(res => {
-            if(res.data.result === null){
-              toast.error("Email Addreess Already Registered")
-            }
-            if(res.data.result !== null){
-              toast.success("DELIVERY_BOY Add successfully")
-              this.setState({message : 'DELIVERY_BOY Add successfully.'});
-              this.props.history.push('/showdeliveryboy');
-            }
-            
+      ApiCustomerService.addDeliveryUser(user)
+          .then(() => {
+            toast.success('Delivery account created.');
+            this.props.history.push('/showdeliveryboy');
+          })
+          .catch(error => {
+            const status = error.response?.status;
+            toast.error(status === 401 || status === 403 ? 'Sign in as an administrator.' : 'Could not create the delivery account. Check the details and password.');
           });
   }
 
@@ -88,7 +84,7 @@ onChange = (e) =>
        <div className="row mb-3">
           <label className="col-sm-4 col-form-label">Password</label>
           <div className="col-sm-8">
-              <input type="password" className="form-control" name="password" value={this.state.password} onChange={this.onChange}/>
+              <input type="password" className="form-control" name="password" autoComplete="new-password" minLength={8} maxLength={72} value={this.state.password} onChange={this.onChange}/>
           </div>
        </div>
 

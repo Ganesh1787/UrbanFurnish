@@ -16,7 +16,6 @@ class CreateAccountScreen extends Component {
       email: '',
       password: '',
       phone: '',
-      role:'CUSTOMER',
       message: ''
   }
     this.registerUser = this.registerUser.bind(this);
@@ -27,9 +26,10 @@ onChange = (e) =>
 
 
     registerUser = (e) => {
+      e.preventDefault();
       
       const regex = /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
-      let user = {firstName: this.state.firstName, lastName: this.state.lastName, email: this.state.email, password: this.state.password, phone: this.state.phone, role: this.state.role};
+      let user = {firstName: this.state.firstName, lastName: this.state.lastName, email: this.state.email, password: this.state.password, phone: this.state.phone};
       if(!this.state.email || regex.test(this.state.email) === false){
         this.setState({
             error: "Email is not valid"
@@ -37,17 +37,14 @@ onChange = (e) =>
      
         }
       ApiCustomerService.addUser(user)
-          .then(res => {
-           
-            if(res.data.result === null){
-              alert("Email Addreess Already Registered")
-            }
-            if(res.data.result !== null){
-              alert("SignUp successfully")
-              this.setState({message : 'SignUp successfully.'});
-              this.props.history.push('/login');
-            }
-            
+          .then(() => {
+            this.props.history.push('/login', { notice: 'Account created. You can now sign in.' });
+          })
+          .catch(error => {
+            const status = error.response?.status;
+            this.setState({ error: status === 409
+              ? 'An account with this email already exists.'
+              : (status === 400 ? 'Check your details and use a password of at least 8 characters.' : 'Could not create your account.') });
           });
   }
 
@@ -83,7 +80,7 @@ onChange = (e) =>
        <div className="row mb-3">
           <label className="col-sm-4 col-form-label">Password</label>
           <div className="col-sm-8">
-              <input type="password" className="form-control" name="password" value={this.state.password} onChange={this.onChange}/>
+              <input type="password" className="form-control" name="password" autoComplete="new-password" minLength={8} maxLength={72} value={this.state.password} onChange={this.onChange}/>
           </div>
        </div>
 
