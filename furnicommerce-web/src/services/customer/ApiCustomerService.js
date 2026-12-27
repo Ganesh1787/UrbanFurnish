@@ -212,7 +212,7 @@ class ApiCustomerService {
     }
 
     fetchSupplierList(){
-        return axios.get(USER_API_BASE_URL + '/supplierlist/');
+        return axios.get(USER_API_BASE_URL + '/supplierlist');
     }
     
     fetchDeliveryBoyList(){

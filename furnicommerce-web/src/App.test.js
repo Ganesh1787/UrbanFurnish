@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route } from 'react-router-dom';
 import LoginScreen from './screens/common/LoginScreen';
+import EditProfileScreen from './screens/common/EditProfileScreen';
+import ShowSupplierList from './screens/admin/ShowSupplierList';
 import ApiCustomerService from './services/customer/ApiCustomerService';
 
 jest.mock('./components/Navigation', () => () => null);
@@ -9,6 +11,8 @@ jest.mock('./services/customer/ApiCustomerService', () => ({
   ...jest.requireActual('./services/customer/ApiCustomerService'),
   default: {
     fetchUserByLoginrequest: jest.fn(),
+    fetchSupplierList: jest.fn(),
+    editUser: jest.fn(),
   },
 }));
 
@@ -48,4 +52,25 @@ test('invalid credentials display an error without saving a signed-in user', asy
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Email or password is incorrect.');
   expect(window.localStorage.getItem('status')).toBeNull();
+});
+
+test('supplier list displays a request failure inside the table', async () => {
+  ApiCustomerService.fetchSupplierList.mockRejectedValue({ response: { status: 500 } });
+  render(<MemoryRouter><ShowSupplierList /></MemoryRouter>);
+
+  expect(await screen.findByText(/could not load suppliers/i)).toBeInTheDocument();
+});
+
+test('profile save failure keeps the form available for retry', async () => {
+  window.localStorage.setItem('user_id', '42');
+  window.localStorage.setItem('user_fname', 'Store');
+  window.localStorage.setItem('user_lname', 'Admin');
+  ApiCustomerService.editUser.mockRejectedValue({ response: { status: 500 } });
+  render(<MemoryRouter><Route component={EditProfileScreen} /></MemoryRouter>);
+
+  fireEvent.change(screen.getByLabelText('First Name'), { target: { value: 'Updated' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Edit Profile' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(/could not save your profile/i);
+  expect(screen.getByLabelText('First Name')).toHaveValue('Updated');
+  expect(screen.getByRole('button', { name: 'Edit Profile' })).toBeEnabled();
 });

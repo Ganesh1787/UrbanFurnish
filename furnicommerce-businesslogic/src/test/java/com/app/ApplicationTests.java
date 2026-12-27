@@ -8,6 +8,7 @@ import com.app.pojos.Role;
 import com.app.pojos.User;
 import com.app.service.UserServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.hibernate.collection.internal.PersistentBag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Collections;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,12 +33,57 @@ class ApplicationTests {
             "legacy-password", Role.CUSTOMER, "1234567890");
 
     private MockMvc api() {
+        return api(accounts);
+    }
+
+    private MockMvc api(UserServiceImpl userService) {
         user.setId(42);
         UserController controller = new UserController();
-        ReflectionTestUtils.setField(controller, "userService", accounts);
+        ReflectionTestUtils.setField(controller, "userService", userService);
         return MockMvcBuilders.standaloneSetup(controller)
                 .addPlaceholderValue("URBANFURNISH_WEB_ORIGIN", "http://localhost:3000")
                 .build();
+    }
+
+    @Test
+    void staffListsDoNotSerializeDetachedOrders() throws Exception {
+        UserRepository repository = mock(UserRepository.class);
+        UserServiceImpl service = new UserServiceImpl();
+        ReflectionTestUtils.setField(service, "userRepo", repository);
+        PersistentBag orders = new PersistentBag();
+        user.setOrders(orders);
+        when(repository.findByRole(any(Role.class))).thenReturn(Collections.singletonList(user));
+        MockMvc api = api(service);
+
+        for (String route : new String[] {"/customers/supplierlist", "/customers/deliveryboylist"}) {
+            api.perform(get(route))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.result[0].firstName").value("Store"))
+                    .andExpect(jsonPath("$.result[0].orders").doesNotExist());
+        }
+        assertFalse(orders.wasInitialized());
+    }
+
+    @Test
+    void editProfileReturnsUpdatedFieldsWithoutSerializingDetachedOrders() throws Exception {
+        UserRepository repository = mock(UserRepository.class);
+        UserServiceImpl service = new UserServiceImpl();
+        ReflectionTestUtils.setField(service, "userRepo", repository);
+        PersistentBag orders = new PersistentBag();
+        user.setOrders(orders);
+        when(repository.findById(42)).thenReturn(Optional.of(user));
+        MockMvc api = api(service);
+
+        api.perform(put("/customers/edit-profile/42").contentType("application/json")
+                        .content("{\"firstName\":\"Updated\",\"lastName\":\"Customer\",\"phone\":\"0123456789\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result.firstName").value("Updated"))
+                .andExpect(jsonPath("$.result.email").value("customer@example.org"))
+                .andExpect(jsonPath("$.result.orders").doesNotExist());
+        assertFalse(orders.wasInitialized());
+        api.perform(put("/customers/edit-profile/42").contentType("application/json")
+                        .content("{\"firstName\":\"\",\"lastName\":\"Customer\"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
