@@ -16,9 +16,9 @@ public class User extends BaseEntity{
 	private String firstName;
 	@Column(length = 20, nullable = false)
 	private String lastName;
-	@Column(length = 30, nullable = false, unique = true)
+	@Column(length = 254, nullable = false, unique = true)
 	private String email;
-	@Column(length = 20, nullable = false)
+	@Column(length = 255, nullable = false)
 	private String password;
 	@Enumerated(EnumType.STRING)
 	@Column(length = 20)
