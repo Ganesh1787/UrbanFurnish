@@ -18,6 +18,7 @@ public class User extends BaseEntity{
 	private String lastName;
 	@Column(length = 254, nullable = false, unique = true)
 	private String email;
+	@JsonIgnore
 	@Column(length = 255, nullable = false)
 	private String password;
 	@Enumerated(EnumType.STRING)
@@ -168,9 +169,7 @@ public class User extends BaseEntity{
 
 	@Override
 	public String toString() {
-		return "User [firstName=" + firstName + ", lastName=" + lastName + ", email=" + email + ", password=" + password
-				+ ", role=" + role + ", phone=" + phone + ", orderDetails=" + orderDetails + ", order=" + order
-				+ ", deliveryOrders=" + deliveryOrders + ", payments=" + payments + ", supplier=" + supplier + "]";
+		return "User [id=" + getId() + ", role=" + role + "]";
 	}
 
 	

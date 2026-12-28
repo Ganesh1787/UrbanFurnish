@@ -1,7 +1,5 @@
-import {Link} from 'react-router-dom'
 import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer";
-import ApiCustomerService from "../../services/customer/ApiCustomerService";
+import ApiCustomerService, { homeForRole } from "../../services/customer/ApiCustomerService";
 import React, { Component } from 'react'
 import Header from "../../components/Header"
 
@@ -15,7 +13,8 @@ class EditProfileScreen extends Component {
       lastName: '',
       email: '',
       phone: '',
-      message: ''
+      message: '',
+      saving: false
   }
     this.editUser = this.editUser.bind(this);
 }
@@ -23,10 +22,10 @@ class EditProfileScreen extends Component {
 componentDidMount() {
     this.setState({
         id: window.localStorage.getItem("user_id"),
-        firstName: window.localStorage.getItem("user_fname"),
-        lastName: window.localStorage.getItem("user_lname"),
-        email: window.localStorage.getItem("user_email"),
-        phone: window.localStorage.getItem("user_phone"),
+        firstName: window.localStorage.getItem("user_fname") || '',
+        lastName: window.localStorage.getItem("user_lname") || '',
+        email: window.localStorage.getItem("user_email") || '',
+        phone: window.localStorage.getItem("user_phone") || '',
         })
 }
 
@@ -34,22 +33,32 @@ componentDidMount() {
 onChange = (e) =>
         this.setState({ [e.target.name]: e.target.value });
 
-    editUser = (e) => {
+    editUser = async (e) => {
       e.preventDefault();
-      let user = {id: this.state.id, firstName: this.state.firstName, lastName: this.state.lastName, email: this.state.email, phone: this.state.phone};
-      ApiCustomerService.editUser(user)
-          .then(res => {
-              let user = res.data.result;
-              user != null && window.localStorage.setItem("user_fname", user.firstName);
-              user != null && window.localStorage.setItem("user_lname", user.lastName);
-              user != null && window.localStorage.setItem("user_email", user.email);
-              user != null && window.localStorage.setItem("user_phone", user.phone);
-              alert("Profile Update successfully")
-              window.localStorage.getItem("user_role") == 'CUSTOMER' && this.props.history.push('/home');
-              window.localStorage.getItem("user_role") == 'SUPPLIER' && this.props.history.push('/supplierhome');
-              window.localStorage.getItem("user_role") == 'DELIVERY_BOY' && this.props.history.push('/deliveryboyhome');
-              window.localStorage.getItem("user_role") == 'ADMIN' && this.props.history.push('/adminhome');
-          });
+      const { id, firstName, lastName, phone } = this.state;
+      if (!id) {
+        this.setState({ message: 'Sign in before editing your profile.' });
+        return;
+      }
+      this.setState({ saving: true, message: '' });
+      try {
+        const { data } = await ApiCustomerService.editUser({ id, firstName, lastName, phone });
+        const user = data.result;
+        if (!user) {
+          throw new Error('Profile update had no result');
+        }
+        window.localStorage.setItem("user_fname", user.firstName);
+        window.localStorage.setItem("user_lname", user.lastName);
+        window.localStorage.setItem("user_email", user.email);
+        window.localStorage.setItem("user_phone", user.phone ?? '');
+        this.props.history.push(homeForRole(user.role));
+      } catch (error) {
+        const status = error.response?.status;
+        const message = status === 400
+          ? 'Enter a first and last name. Each name and the phone number can contain up to 20 characters.'
+          : 'Could not save your profile. Please try again.';
+        this.setState({ saving: false, message });
+      }
   }
 
   render(){
@@ -59,42 +68,43 @@ onChange = (e) =>
         <div className="main">
       <Header title="Edit Profile" />
       <br/>
-      <div className="form">
+      <form className="form" onSubmit={this.editUser}>
+      {this.state.message && <p className="alert alert-danger" role="alert">{this.state.message}</p>}
       <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">First Name</label>
+          <label htmlFor="profile-first-name" className="col-sm-4 col-form-label">First Name</label>
           <div className="col-sm-8">
-              <input type="text" className="form-control" name="firstName" value={this.state.firstName} onChange={this.onChange}/>
+              <input id="profile-first-name" type="text" className="form-control" name="firstName" value={this.state.firstName} onChange={this.onChange} maxLength={20} required/>
           </div>
        </div>
 
        <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Last Name</label>
+          <label htmlFor="profile-last-name" className="col-sm-4 col-form-label">Last Name</label>
           <div className="col-sm-8">
-              <input type="text" className="form-control" name="lastName" value={this.state.lastName} onChange={this.onChange}/>
-          </div>
-       </div>
-
-       <div class="row mb-3">
-          <label className="col-sm-4 col-form-label">Email</label>
-          <div className="col-sm-8">
-              <input type="email" className="form-control" name="email" value={this.state.email} onChange={this.onChange} readOnly/>
+              <input id="profile-last-name" type="text" className="form-control" name="lastName" value={this.state.lastName} onChange={this.onChange} maxLength={20} required/>
           </div>
        </div>
 
        <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Phone</label>
+          <label htmlFor="profile-email" className="col-sm-4 col-form-label">Email</label>
           <div className="col-sm-8">
-              <input type="text" className="form-control" name="phone" value={this.state.phone} onChange={this.onChange}/>
+              <input id="profile-email" type="email" className="form-control" name="email" value={this.state.email} readOnly/>
+          </div>
+       </div>
+
+       <div className="row mb-3">
+          <label htmlFor="profile-phone" className="col-sm-4 col-form-label">Phone</label>
+          <div className="col-sm-8">
+              <input id="profile-phone" type="tel" className="form-control" name="phone" value={this.state.phone} onChange={this.onChange} maxLength={20}/>
           </div>
        </div>
         <div className="mb-3">
-          <button className="btn4 btn-success float-end" onClick={this.editUser}>
-            Edit Profile
+          <button type="submit" className="btn4 btn-success float-end" disabled={this.state.saving}>
+            {this.state.saving ? 'Saving…' : 'Edit Profile'}
           </button>
           <br></br>
 
         </div>
-      </div>
+      </form>
     </div>
       </div>
   )

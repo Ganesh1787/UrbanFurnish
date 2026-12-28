@@ -1,46 +1,40 @@
-import "../../App.css"
-import React, { Component } from 'react'
+import React, { useEffect, useState } from 'react';
+import { useHistory } from 'react-router-dom';
+import ApiCustomerService, { forgetUser } from '../../services/customer/ApiCustomerService';
 
-class LogoutScreen extends Component {
+export default function LogoutScreen() {
+  const history = useHistory();
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
 
-  constructor(props) {
-    super(props)
-    this.changeStatus = this.changeStatus.bind(this);
-}
+  useEffect(() => {
+    let active = true;
+    ApiCustomerService.logout()
+      .then(() => {
+        if (active) {
+          forgetUser();
+          history.replace('/home');
+        }
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => { active = false; };
+  }, [attempt, history]);
 
-componentDidMount() {
-    this.changeStatus();
+  function retry() {
+    setFailed(false);
+    setAttempt(previous => previous + 1);
   }
 
-changeStatus(st) {
-    window.localStorage.removeItem("status");
-    window.localStorage.removeItem("category_id");
-    window.localStorage.removeItem("category_name");
-    window.localStorage.removeItem("user_fname");
-    window.localStorage.removeItem("user_lname");
-    window.localStorage.removeItem("user_email");
-    window.localStorage.removeItem("user_phone");
-    window.localStorage.removeItem("user_role");
-    window.localStorage.removeItem("user_id");
-    window.localStorage.removeItem("msg");
-    window.localStorage.removeItem("cart_size");
-    window.localStorage.removeItem("product_id");
-    window.localStorage.removeItem("searchProductName");
-    window.localStorage.removeItem("deliveryBoyId");
-    window.localStorage.removeItem("orderId");
-    window.localStorage.removeItem("orderIdForDetails");
-    window.localStorage.removeItem("total_price");
-    window.localStorage.removeItem("add");
-    this.props.history.push('/home');
-  } 
+  if (failed) {
+    return (
+      <main className="container py-4">
+        <p role="alert">Could not sign out. Please try again.</p>
+        <button type="button" className="btn btn-primary" onClick={retry}>Retry</button>
+      </main>
+    );
+  }
 
-
-    render(){
-      return (
-        <div>
-           <h5>!!! Successfully Logout !!!</h5>
-        </div>
-     );
-    }   
+  return <p className="container py-4" role="status">Signing out…</p>;
 }
-export default LogoutScreen

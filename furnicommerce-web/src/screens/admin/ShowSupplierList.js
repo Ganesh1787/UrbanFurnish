@@ -1,7 +1,6 @@
 import {Link} from 'react-router-dom'
 import React, { Component } from 'react'
 import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer"; 
 import ApiCustomerService from "../../services/customer/ApiCustomerService";
 
 class SupplierListScreen extends Component{
@@ -10,7 +9,7 @@ class SupplierListScreen extends Component{
         super(props)
         this.state = {
           suppliers:[],
-          message:'No Supplier Available'
+          message: 'Loading suppliers…'
       }
         this.getSupplierList = this.getSupplierList.bind(this);
         this.addSupplier = this.addSupplier.bind(this);
@@ -22,8 +21,14 @@ class SupplierListScreen extends Component{
 
     getSupplierList() {
         ApiCustomerService.fetchSupplierList()
-        .then((res) => {
-            this.setState({suppliers: res.data.result})
+        .then(({ data }) => {
+            if (!Array.isArray(data.result)) {
+                throw new Error('Invalid supplier list');
+            }
+            this.setState({ suppliers: data.result, message: 'No suppliers available.' });
+        })
+        .catch(() => {
+            this.setState({ message: 'Could not load suppliers. Refresh to try again.' });
         });
     }
 
@@ -56,7 +61,9 @@ class SupplierListScreen extends Component{
                 </tr>
             </thead>
             <tbody>
-                <div className="container"><h5 className="nameColor1">{this.state.suppliers.length == 0 && this.state.message}</h5></div>
+                {this.state.suppliers.length === 0 && (
+                    <tr><td colSpan={8} role="status">{this.state.message}</td></tr>
+                )}
                 {this.state.suppliers.map(
                         supplier =>
                         <tr key={supplier.id}>
@@ -72,9 +79,8 @@ class SupplierListScreen extends Component{
                     )
                 }
             </tbody>  
-            <br></br>
-            <button className="btn btn-dark" onClick={() => this.addSupplier()}>Add Supplier</button>  
         </table>
+        <button className="btn btn-dark" onClick={this.addSupplier}>Add Supplier</button>
     </div>
     
        </div>

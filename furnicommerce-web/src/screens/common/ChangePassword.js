@@ -1,70 +1,57 @@
-import {Link} from 'react-router-dom'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer";
-import ApiCustomerService from "../../services/customer/ApiCustomerService";
-import React, { Component } from 'react'
-import Header from "../../components/Header"
+import React, { useState } from 'react';
+import { useHistory } from 'react-router-dom';
+import Navigation from '../../components/Navigation';
+import ApiCustomerService, { forgetUser } from '../../services/customer/ApiCustomerService';
 
-class ChangePasswordScreen extends Component {
+export default function ChangePasswordScreen() {
+  const history = useHistory();
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  constructor(props) {
-    super(props)
-    this.state ={
-      id:'',
-      password : '',
-      message: ''
-  }
-    this.changePassword = this.changePassword.bind(this);
-}
-
-componentDidMount() {
-    this.setState({
-        id: window.localStorage.getItem("user_id"),
-        })
-}
-
-
-onChange = (e) =>
-        this.setState({ [e.target.name]: e.target.value });
-
-        changePassword = (e) => {
-      e.preventDefault();
-      ApiCustomerService.editUserPassword(this.state.id, this.state.password)
-          .then(res => {
-              alert("Password Changed successfully")
-              window.localStorage.getItem("user_role") == 'CUSTOMER' && this.props.history.push('/home');
-              window.localStorage.getItem("user_role") == 'SUPPLIER' && this.props.history.push('/supplierhome');
-              window.localStorage.getItem("user_role") == 'DELIVERY_BOY' && this.props.history.push('/deliveryboyhome');
-              window.localStorage.getItem("user_role") == 'ADMIN' && this.props.history.push('/adminhome');
-          });
+  async function changePassword(event) {
+    event.preventDefault();
+    setError('');
+    setSaving(true);
+    try {
+      await ApiCustomerService.editUserPassword(currentPassword, newPassword);
+      forgetUser();
+      history.replace('/login', { notice: 'Password updated. Sign in with your new password.' });
+    } catch (err) {
+      const status = err.response?.status;
+      setError(status === 401
+        ? 'Check your current password or sign in again.'
+        : status === 400
+          ? 'Choose a password with at least 8 characters and at most 72 bytes.'
+          : 'Could not change your password. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   }
 
-  render(){
-    return (
-      <div>
-        <Navigation/>
-        <div className="main">
-      <Header title="Change Password" />
-      <br/>
-      <div className="form">
-      <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Enter New Password</label>
-          <div className="col-sm-8">
-              <input type="password" className="form-control" name="password" value={this.state.password} onChange={this.onChange}/>
+  return (
+    <>
+      <Navigation />
+      <main className="container py-4">
+        <h1>Change password</h1>
+        <form onSubmit={changePassword}>
+          {error && <p className="alert alert-danger" role="alert">{error}</p>}
+          <div className="form-group">
+            <label htmlFor="current-password">Current password</label>
+            <input id="current-password" type="password" autoComplete="current-password" className="form-control"
+              value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} required />
           </div>
-       </div>
-        <div className="mb-3">
-          <button className="btn4 btn-success float-end" onClick={this.changePassword}>
-            Change Password
+          <div className="form-group">
+            <label htmlFor="new-password">New password</label>
+            <input id="new-password" type="password" autoComplete="new-password" className="form-control"
+              value={newPassword} onChange={event => setNewPassword(event.target.value)} minLength={8} maxLength={72} required />
+          </div>
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            {saving ? 'Saving…' : 'Change password'}
           </button>
-          <br></br>
-
-        </div>
-      </div>
-    </div>
-      </div>
-  )
-  }
-    
+        </form>
+      </main>
+    </>
+  );
 }
-export default ChangePasswordScreen

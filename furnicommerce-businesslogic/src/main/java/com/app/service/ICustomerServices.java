@@ -43,8 +43,6 @@ public interface ICustomerServices {
 	
 	List<OrderDetails> getOrdersDetailsList(int orderId);
 	
-	String updateCartItems(int userId);
-	
 	String deliveredOrder(int orderId);
 	
 	List<Orders> getAllOrderList();

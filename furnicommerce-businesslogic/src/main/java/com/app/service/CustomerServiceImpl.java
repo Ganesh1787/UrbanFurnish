@@ -236,15 +236,6 @@ public class CustomerServiceImpl implements ICustomerServices {
 	}
 	
 	@Override
-	public String updateCartItems(int userId) {
-		List<Cart> list = cartRepo.findByUserId(9999);
-		for (Cart cart : list) {
-			cart.setUserId(userId);
-		}
-		return "Cart Updated";
-	}
-	
-	@Override
 	public List<Orders> getOrdersListForDBoy(int deliveryBoyId) {
 		return ordersrepo.findBySelectedDeliveryBoy(userRepo.findById(deliveryBoyId).get());
 	}
