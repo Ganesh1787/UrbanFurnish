@@ -1,5 +1,6 @@
 package com.app.controller;
 
+import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
@@ -43,12 +44,12 @@ public class UserController {
 		User user = userService.authenticateUser(loginRequest);
 		invalidateSession(request);
 		request.getSession().setAttribute(SESSION_USER_ID, user.getId());
-		return new ResponseDTO<>(HttpStatus.OK, "Signed in", accountDetails(user));
+		return new ResponseDTO<>(HttpStatus.OK, "Signed in", UserDTO.from(user));
 	}
 
 	@GetMapping("/session")
 	public ResponseEntity<ResponseDTO<UserDTO>> getSession(HttpServletRequest request) {
-		UserDTO account = accountDetails(requireSignedInUser(request));
+		UserDTO account = UserDTO.from(requireSignedInUser(request));
 		return ResponseEntity.ok().cacheControl(CacheControl.noStore())
 				.body(new ResponseDTO<>(HttpStatus.OK, "Signed in", account));
 	}
@@ -82,11 +83,6 @@ public class UserController {
 		}
 	}
 
-	private UserDTO accountDetails(User user) {
-		return new UserDTO(user.getId(), user.getFirstName(), user.getLastName(),
-				user.getEmail(), user.getPhone(), user.getRole());
-	}
-	
 	@PostMapping("/signup")
 	public ResponseDTO<String> createAccount(@Valid @RequestBody SignupRequest account) {
 		return new ResponseDTO<>(HttpStatus.OK, "User added", userService.createAccount(account, Role.CUSTOMER));
@@ -106,14 +102,8 @@ public class UserController {
 	}
 	
 	@PutMapping("/edit-profile/{userId}")
-	public ResponseDTO<?> editProfile(@PathVariable int userId,@RequestBody UserDTO userDTO){
-		System.out.println("in editProfile: "+userDTO);
-		try {	
-			return new ResponseDTO<>(HttpStatus.OK, "Edit User Success", userService.editProfile(userId, userDTO));
-		}catch (RuntimeException e) {
-			System.out.println("err in editProfile : "+e);
-			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "Edit User Failed", null);
-		}
+	public ResponseDTO<UserDTO> editProfile(@PathVariable int userId, @Valid @RequestBody UserDTO userDTO) {
+		return new ResponseDTO<>(HttpStatus.OK, "Edit User Success", userService.editProfile(userId, userDTO));
 	}
 	
 	@PutMapping("/password")
@@ -147,25 +137,13 @@ public class UserController {
 	}
 	
 	@GetMapping("/supplierlist")
-	public ResponseDTO<?> getSupplierList(){
-		System.out.println("in getSupplierList");
-		try {	
-			return new ResponseDTO<>(HttpStatus.OK, "Supplier List added successfully", userService.getAllSupplier());
-		}catch (RuntimeException e) {
-			System.out.println("err in getSupplierList : "+e);
-			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "Supplier List Not Added", null);
-		}
+	public ResponseDTO<List<UserDTO>> getSupplierList() {
+		return new ResponseDTO<>(HttpStatus.OK, "Supplier List added successfully", userService.getUsersByRole(Role.SUPPLIER));
 	}
 	
 	@GetMapping("/deliveryboylist")
-	public ResponseDTO<?> getDeliveryBoyList(){
-		System.out.println("in getDeliveryBoyList");
-		try {	
-			return new ResponseDTO<>(HttpStatus.OK, "DeliveryBoy List added successfully", userService.getAllDeliveryBoy());
-		}catch (RuntimeException e) {
-			System.out.println("err in getDeliveryBoyList : "+e);
-			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "DeliveryBoy List Not Added", null);
-		}
+	public ResponseDTO<List<UserDTO>> getDeliveryBoyList() {
+		return new ResponseDTO<>(HttpStatus.OK, "DeliveryBoy List added successfully", userService.getUsersByRole(Role.DELIVERY_BOY));
 	}
 	
 	@GetMapping("/addressdetails/{orderId}")

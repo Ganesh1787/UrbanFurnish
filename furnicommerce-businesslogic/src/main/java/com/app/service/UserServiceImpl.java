@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -151,12 +152,13 @@ public class UserServiceImpl implements IUserServices {
 	}
 	
 	@Override
-	public User editProfile(int userId, UserDTO userDTO) {
-		User user = userRepo.findById(userId).get();
-		user.setFirstName(userDTO.getFirstName());
-		user.setLastName(userDTO.getLastName());
+	public UserDTO editProfile(int userId, UserDTO userDTO) {
+		User user = userRepo.findById(userId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+		user.setFirstName(userDTO.getFirstName().trim());
+		user.setLastName(userDTO.getLastName().trim());
 		user.setPhone(userDTO.getPhone());
-		return user;
+		return UserDTO.from(user);
 	}
 	
 	@Override
@@ -191,14 +193,9 @@ public class UserServiceImpl implements IUserServices {
 	}
 	
 	@Override
-	public List<User> getAllSupplier() {
-		
-		return userRepo.findByRole(Role.SUPPLIER);
-	}
-	
-	@Override
-	public List<User> getAllDeliveryBoy() {
-		return userRepo.findByRole(Role.DELIVERY_BOY);
+	@Transactional(readOnly = true)
+	public List<UserDTO> getUsersByRole(Role role) {
+		return userRepo.findByRole(role).stream().map(UserDTO::from).collect(Collectors.toList());
 	}
 	
 	@Override

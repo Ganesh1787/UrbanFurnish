@@ -14,7 +14,7 @@ public interface IUserServices {
 	
 	String createAccount(SignupRequest request, Role role);
 	
-	User editProfile(int userId, UserDTO userDTO);
+	UserDTO editProfile(int userId, UserDTO userDTO);
 	
 	void changePassword(int userId, String currentPassword, String newPassword);
 	
@@ -22,9 +22,7 @@ public interface IUserServices {
 	
 	String editAddress(int userId, Address address);
 	
-	List<User> getAllSupplier();
-	
-	List<User> getAllDeliveryBoy();
+	List<UserDTO> getUsersByRole(Role role);
 	
 	int addSupplierAccount(String categoryName, SignupRequest request);
 	
