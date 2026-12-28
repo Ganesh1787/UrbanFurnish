@@ -22,5 +22,5 @@ public interface CartRepository extends JpaRepository<Cart, Integer> {
 	
 	String deleteByUserId(int userId);
 	
-	Cart findByProductName(String pName);
+	Cart findFirstByUserIdAndProductIdOrderByIdAsc(int userId, int productId);
 	}

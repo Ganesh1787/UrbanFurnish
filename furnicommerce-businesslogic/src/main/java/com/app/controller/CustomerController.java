@@ -83,19 +83,8 @@ public class CustomerController {
 	public ResponseDTO<?> addProductToCart(@RequestBody ProductCartId productCartId){
 		System.out.println("in addProductToCart: "+productCartId);
 		try {	
-			Product product = custService.getProductById(productCartId.getProductId());
-			Cart c = new Cart();
-			c.setDescription(product.getDescription());
-			c.setDiscount(product.getDiscount());
-			c.setFinalPrice(product.getFinalPrice());
-			
-			c.setPrice(product.getPrice());
-			c.setQty(1);
-			c.setRating(product.getRating());
-			c.setUserId(productCartId.getUserId());
-			c.setProductId(product.getId());
-			c.setProductName(product.getProductName());
-			return new ResponseDTO<>(HttpStatus.OK, "Product Added to cart", custService.addProductToCart(c));
+			String result = custService.addProductToCart(productCartId.getUserId(), productCartId.getProductId());
+			return new ResponseDTO<>(HttpStatus.OK, "Product Added to cart", result);
 		}catch (RuntimeException e) {
 			System.out.println("err in addProductToCart : "+e);
 			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "Product Not Added to cart", null);
