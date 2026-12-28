@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import Carousel from 'react-bootstrap/Carousel';
 import { Link } from 'react-router-dom';
 import Navigation from '../../components/Navigation';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
@@ -13,6 +14,12 @@ const rooms = {
     homeart: { label: 'Home decor', image: 'HomeArt.jpg', position: 5 },
 };
 
+const banners = [
+    { title: 'Furniture for every room', image: 'urbanfurnish-living-room.jpg' },
+    { title: 'Bedroom furniture', image: 'urbanfurnish-bedroom.jpg', category: 'bedroom' },
+    { title: 'Dining room furniture', image: 'urbanfurnish-dining-room.jpg', category: 'kitchen&dining' },
+];
+
 const money = new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
@@ -24,12 +31,26 @@ const imagePath = (filename) => '/images/' + encodeURIComponent(filename);
 
 class HomeScreen extends Component {
     state = {
+        activeBanner: 0,
+        rotateBanners: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
         categories: null,
         products: null,
         categoryError: false,
         productError: false,
         addingProduct: null,
         cartFeedback: null,
+    };
+
+    selectCategory(category) {
+        window.localStorage.setItem('category_id', category.id);
+        window.localStorage.setItem('category_name', category.categoryName);
+    }
+
+    moveBanner = (step) => {
+        this.setState(({ activeBanner }) => ({
+            activeBanner: (activeBanner + step + banners.length) % banners.length,
+            rotateBanners: false,
+        }));
     };
 
     componentDidMount() {
@@ -89,30 +110,103 @@ class HomeScreen extends Component {
     }
 
     render() {
-        const { categories, products, categoryError, productError, addingProduct, cartFeedback } = this.state;
+        const {
+            activeBanner, rotateBanners, categories, products,
+            categoryError, productError, addingProduct, cartFeedback,
+        } = this.state;
 
         return (
             <div className="HomeScreen">
                 <Navigation />
                 <main className="storefront-home">
-                    <div className="storefront-home__content">
-                        <section className="storefront-home__hero" aria-labelledby="home-heading">
-                            <div className="storefront-home__intro">
-                                <h1 id="home-heading">Furniture for every room</h1>
-                                <p>Find seating, tables, beds and finishing touches for your home.</p>
-                                <a className="storefront-home__primary" href="#shop-by-room">
-                                    Shop by room <span aria-hidden="true">↓</span>
-                                </a>
-                            </div>
-                            <img
-                                className="storefront-home__hero-image"
-                                src="/images/urbanfurnish-living-room.jpg"
-                                alt="Sunlit living room with a linen sofa and a walnut coffee table"
-                                width="1536"
-                                height="1024"
-                            />
-                        </section>
+                    <h1 className="visually-hidden">UrbanFurnish</h1>
+                    <section
+                        className="storefront-home__hero"
+                        aria-label="Furniture collections"
+                        aria-roledescription="carousel"
+                        onFocus={(event) => {
+                            if (event.target.matches(':focus-visible')
+                                && !event.currentTarget.contains(event.relatedTarget)) {
+                                this.setState({ rotateBanners: false });
+                            }
+                        }}
+                    >
+                        <Carousel
+                            activeIndex={activeBanner}
+                            onSelect={(index, event) => this.setState(event
+                                ? { activeBanner: index, rotateBanners: false }
+                                : { activeBanner: index })}
+                            interval={rotateBanners ? 6000 : null}
+                            controls={false}
+                            indicators={false}
+                            slide={false}
+                            aria-live={rotateBanners ? 'off' : 'polite'}
+                        >
+                            {banners.map((banner) => {
+                                const category = categories?.find(
+                                    (room) => room.categoryName.toLowerCase() === banner.category
+                                );
 
+                                return (
+                                    <Carousel.Item key={banner.image}>
+                                        <img className="storefront-home__hero-image" src={imagePath(banner.image)} alt="" />
+                                        <div className="storefront-home__banner-copy">
+                                            <h2>{banner.title}</h2>
+                                            {category ? (
+                                                <Link
+                                                    className="storefront-home__primary"
+                                                    to="/product-category"
+                                                    onClick={() => this.selectCategory(category)}
+                                                >
+                                                    Shop {category.label.toLowerCase()} <span aria-hidden="true">→</span>
+                                                </Link>
+                                            ) : (
+                                                <a className="storefront-home__primary" href="#shop-by-room">
+                                                    Shop by room <span aria-hidden="true">↓</span>
+                                                </a>
+                                            )}
+                                        </div>
+                                    </Carousel.Item>
+                                );
+                            })}
+                        </Carousel>
+                        <button
+                            className="storefront-home__arrow storefront-home__arrow--previous"
+                            type="button"
+                            onClick={() => this.moveBanner(-1)}
+                            aria-label="Previous slide"
+                        >
+                            <span aria-hidden="true">‹</span>
+                        </button>
+                        <button
+                            className="storefront-home__arrow storefront-home__arrow--next"
+                            type="button"
+                            onClick={() => this.moveBanner(1)}
+                            aria-label="Next slide"
+                        >
+                            <span aria-hidden="true">›</span>
+                        </button>
+                        <div className="storefront-home__carousel-controls">
+                            {banners.map((banner, index) => (
+                                <button
+                                    className="storefront-home__slide-dot"
+                                    type="button"
+                                    key={banner.image}
+                                    aria-label={banner.title}
+                                    aria-current={index === activeBanner ? 'true' : undefined}
+                                    onClick={() => this.setState({ activeBanner: index, rotateBanners: false })}
+                                />
+                            ))}
+                            <button
+                                className="storefront-home__rotation"
+                                type="button"
+                                onClick={() => this.setState(({ rotateBanners }) => ({ rotateBanners: !rotateBanners }))}
+                            >
+                                {rotateBanners ? 'Pause' : 'Play'}
+                            </button>
+                        </div>
+                    </section>
+                    <div className="storefront-home__content">
                         <section id="shop-by-room" className="storefront-home__section" aria-labelledby="room-heading">
                             <h2 id="room-heading">Shop by room</h2>
                             {categoryError && <p role="status">Rooms are temporarily unavailable.</p>}
@@ -125,10 +219,7 @@ class HomeScreen extends Component {
                                             <Link
                                                 className="storefront-home__room"
                                                 to="/product-category"
-                                                onClick={() => {
-                                                    window.localStorage.setItem('category_id', category.id);
-                                                    window.localStorage.setItem('category_name', category.categoryName);
-                                                }}
+                                                onClick={() => this.selectCategory(category)}
                                             >
                                                 <img
                                                     src={imagePath(category.image || category.categoryName + '.jpg')}

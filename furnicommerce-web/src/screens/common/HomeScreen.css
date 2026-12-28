@@ -1,31 +1,41 @@
+.HomeScreen > .Homepage > br {
+    display: none;
+}
+
 .storefront-home {
     --ink: #25211d;
     --muted: #61564d;
-    --paper: #fbf8f3;
+    --paper: #fff;
     --line: #d9d0c4;
     background: var(--paper);
     color: var(--ink);
-    padding: clamp(1rem, 3vw, 3rem) 0 clamp(3rem, 7vw, 6.5rem);
+    padding: clamp(0.625rem, 1vw, 1.25rem) 0 clamp(3rem, 7vw, 6.5rem);
     text-align: left;
 }
 
 .storefront-home__content {
-    width: min(calc(100% - clamp(2rem, 7vw, 7rem)), 88rem);
+    width: calc(100% - clamp(2rem, 6vw, 7rem));
     margin-inline: auto;
 }
 
 .storefront-home__hero {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    background: #eee6da;
+    position: relative;
+    margin-inline: clamp(0.625rem, 1.25vw, 1.5rem);
+    overflow: hidden;
+    border: 1px solid #51453b;
+    border-radius: clamp(0.75rem, 1.2vw, 1.25rem);
+    background: #29231f;
+    color: #fff;
 }
 
-.storefront-home__intro {
-    align-self: center;
-    padding: clamp(1.75rem, 5vw, 5rem);
+.storefront-home__hero .carousel-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(16, 13, 11, 0.84), rgba(16, 13, 11, 0.60) 34%, transparent 76%);
 }
 
-.storefront-home h1,
 .storefront-home h2 {
     color: var(--ink);
     font-family: Georgia, 'Times New Roman', serif;
@@ -33,19 +43,24 @@
     letter-spacing: -0.045em;
 }
 
-.storefront-home h1 {
-    font-size: clamp(2.75rem, 5.25vw, 5.75rem);
-    line-height: 0.98;
-    margin: 0;
-    max-width: 10ch;
+.storefront-home__banner-copy {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 clamp(4.75rem, 7vw, 9rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1.5rem 0 4rem;
 }
 
-.storefront-home__intro p {
-    color: var(--muted);
-    font-size: clamp(1rem, 1.25vw, 1.18rem);
-    line-height: 1.55;
-    margin: 1.4rem 0 1.75rem;
-    max-width: 28ch;
+.storefront-home .storefront-home__banner-copy h2 {
+    color: #fff;
+    font-size: clamp(2.5rem, 4.5vw, 5.5rem);
+    line-height: 1.02;
+    margin: 0 0 1.25rem;
+    max-width: 13ch;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
 }
 
 .storefront-home__primary,
@@ -60,29 +75,100 @@
 }
 
 .storefront-home__primary {
-    background: var(--ink);
-    border: 1px solid var(--ink);
-    color: #fff;
+    background: #fff;
+    border-radius: 0.4rem;
+    color: var(--ink);
     gap: 1.65rem;
     padding: 0.65rem 1rem;
 }
 
 .storefront-home__primary:hover {
-    background: #484038;
-    color: #fff;
+    background: #eee8e1;
+    color: var(--ink);
     text-decoration: none;
 }
 
 .storefront-home__hero-image {
     display: block;
     width: 100%;
-    height: 100%;
-    aspect-ratio: 3 / 2;
+    height: clamp(23rem, 29vw, 37rem);
     object-fit: cover;
+    object-position: center 58%;
+}
+
+.storefront-home__carousel-controls {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 0.75rem;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    background: #241f1c;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 2rem;
+    padding: 0 0.4rem;
+}
+
+.storefront-home__arrow,
+.storefront-home__carousel-controls button {
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 2rem;
+    color: #fff;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.storefront-home__arrow {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0;
+    background: rgba(36, 31, 28, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    font-size: 1.85rem;
+    width: 2.75rem;
+}
+
+.storefront-home__arrow--previous {
+    left: clamp(0.6rem, 1.4vw, 1.4rem);
+}
+
+.storefront-home__arrow--next {
+    right: clamp(0.6rem, 1.4vw, 1.4rem);
+}
+
+.storefront-home__arrow:hover,
+.storefront-home__carousel-controls button:hover {
+    background: #4b4039;
+}
+
+.storefront-home__slide-dot::before {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border: 1px solid #fff;
+    border-radius: 50%;
+}
+
+.storefront-home__slide-dot[aria-current='true']::before {
+    background: #fff;
+}
+
+.storefront-home__carousel-controls .storefront-home__rotation {
+    padding-inline: 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 600;
 }
 
 .storefront-home__section {
-    margin-top: clamp(2.5rem, 6vw, 5.5rem);
+    margin-top: clamp(2rem, 3.5vw, 4rem);
     scroll-margin-top: 5rem;
 }
 
@@ -102,7 +188,7 @@
 }
 
 .storefront-home__rooms {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .storefront-home__products {
@@ -113,6 +199,12 @@
 .storefront-home__product-link {
     display: block;
     color: var(--ink);
+}
+
+.storefront-home__room {
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+    overflow: hidden;
 }
 
 .storefront-home__room:hover,
@@ -145,13 +237,12 @@
 
 .storefront-home__room-name {
     align-items: center;
-    border-bottom: 1px solid var(--line);
     display: flex;
     justify-content: space-between;
     gap: 0.5rem;
     font-size: clamp(1rem, 1.6vw, 1.3rem);
     font-weight: 600;
-    padding: 0.85rem 0;
+    padding: 0.85rem 0.75rem;
 }
 
 .storefront-home__product {
@@ -184,6 +275,7 @@
     align-self: start;
     background: transparent;
     border: 1px solid var(--line);
+    border-radius: 0.4rem;
     color: var(--ink);
     padding: 0.5rem 0.85rem;
 }
@@ -211,19 +303,34 @@
     outline-offset: 3px;
 }
 
+.storefront-home__hero :focus-visible {
+    outline-color: #fff;
+}
+
 @media (max-width: 60rem) {
+    .storefront-home__rooms,
     .storefront-home__products {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 45rem) {
-    .storefront-home__hero {
-        grid-template-columns: minmax(0, 1fr);
+    .storefront-home__hero .carousel-item::after {
+        background: linear-gradient(0deg, rgba(16, 13, 11, 0.92), rgba(16, 13, 11, 0.55) 47%, transparent 85%);
     }
 
     .storefront-home__hero-image {
-        height: auto;
+        object-position: 64% center;
+    }
+
+    .storefront-home__banner-copy {
+        inset-inline: 1rem;
+        justify-content: flex-end;
+        padding-bottom: 4.5rem;
+    }
+
+    .storefront-home__arrow {
+        top: 42%;
     }
 
     .storefront-home__rooms,
