@@ -8,9 +8,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @Entity
 public class Cart extends BaseEntity{
 	private int productId;
-	@Column(length = 20)
-	private String productName;
 	@Column(length = 100)
+	private String productName;
+	@Column(length = 1000)
 	private String description;
 	private int rating;
 	private double price;

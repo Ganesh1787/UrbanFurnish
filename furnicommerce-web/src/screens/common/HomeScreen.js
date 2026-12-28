@@ -1,223 +1,399 @@
-import "../../App.css"
-import React, { Component } from 'react'
-import { Link } from "react-router-dom";
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer";
-import ApiCustomerService from "../../services/customer/ApiCustomerService";
-import Swal from "sweetalert2";
-import {toast} from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import React, { Component } from 'react';
+import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Carousel from 'react-bootstrap/Carousel';
+import { Link } from 'react-router-dom';
+import AddToCartButton from '../../components/AddToCartButton';
+import Navigation from '../../components/Navigation';
+import ApiCustomerService from '../../services/customer/ApiCustomerService';
+import './HomeScreen.css';
 
+const rooms = {
+    home: { label: 'Living room', image: 'urbanfurnish-living-room.jpg', position: 0 },
+    bedroom: { label: 'Bedroom', image: 'Bedroom.jpg', position: 1 },
+    'kitchen&dining': { label: 'Kitchen & dining', image: 'Kitchen&Dining.jpg', position: 2 },
+    kidsroom: { label: 'Kids’ room', image: 'KidsRoom.jpg', position: 3 },
+    office: { label: 'Office', image: 'Office.jpg', position: 4 },
+    homeart: { label: 'Home decor', image: 'HomeArt.jpg', position: 5 },
+};
 
+const banners = [
+    { title: 'Furniture for every room', image: 'urbanfurnish-living-room.jpg' },
+    { title: 'Bedroom furniture', image: 'urbanfurnish-bedroom.jpg', category: 'bedroom' },
+    { title: 'Dining room furniture', image: 'urbanfurnish-dining-room.jpg', category: 'kitchen&dining' },
+];
 
+const money = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+});
 
+const imagePath = (filename) => '/images/' + encodeURIComponent(filename);
 
-
-toast.configure()
 class HomeScreen extends Component {
+    featuredList = React.createRef();
 
-    constructor(props) {
-        super(props)
-        this.state = {
-            category: [],
-            products: [],
-            message: "",
-        }
-        this.selectcategory = this.selectcategory.bind(this);
-        this.reloadCategoryList = this.reloadCategoryList.bind(this);
-        this.reloadProductsList = this.reloadProductsList.bind(this);
-        this.addProductToCart = this.addProductToCart.bind(this);
-        this.productDetails = this.productDetails.bind(this);
+    state = {
+        activeBanner: 0,
+        rotateBanners: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+        categories: null,
+        products: null,
+        categoryError: false,
+        productError: false,
+        addingProduct: null,
+        cartFeedback: null,
+        canScrollFeaturedBack: false,
+        canScrollFeaturedForward: false,
+    };
+
+    selectCategory(category) {
+        window.localStorage.setItem('category_id', category.id);
+        window.localStorage.setItem('category_name', category.categoryName);
+    }
+
+    moveBanner = (step) => {
+        this.setState(({ activeBanner }) => ({
+            activeBanner: (activeBanner + step + banners.length) % banners.length,
+            rotateBanners: false,
+        }));
+    };
+
+    updateFeaturedControls = () => {
+        const list = this.featuredList.current;
+        const canScrollFeaturedBack = list.scrollLeft > 1;
+        const canScrollFeaturedForward = list.scrollWidth - list.clientWidth - list.scrollLeft > 1;
+        this.setState((state) => (
+            state.canScrollFeaturedBack === canScrollFeaturedBack
+            && state.canScrollFeaturedForward === canScrollFeaturedForward
+                ? null
+                : { canScrollFeaturedBack, canScrollFeaturedForward }
+        ));
+    };
+
+    scrollFeatured(direction) {
+        const list = this.featuredList.current;
+        const [first, second] = list.children;
+        const step = second.offsetLeft - first.offsetLeft;
+        const cardsPerPage = Math.max(1, Math.floor((list.clientWidth + step - first.offsetWidth + 1) / step));
+        list.scrollBy({ left: direction * step * cardsPerPage });
     }
 
     componentDidMount() {
-        let sizeRaw = window.localStorage.getItem("cart_size");
-        let size = sizeRaw && sizeRaw !== "undefined" ? JSON.parse(sizeRaw) : null;
-        if (size === null)
-            window.localStorage.setItem("cart_size", 0);
-        if (size !== null)
-            window.localStorage.setItem("cart_size", size);
+        if (window.ResizeObserver) {
+            this.featuredResizeObserver = new ResizeObserver(this.updateFeaturedControls);
+            this.featuredResizeObserver.observe(this.featuredList.current);
+        }
 
-        let uIdRaw = window.localStorage.getItem("user_id");
-        let uId = uIdRaw && uIdRaw !== "undefined" ? JSON.parse(uIdRaw) : null;
-        if (uId === null)
-            window.localStorage.setItem("user_id", 9999);
-        if (uId !== null)
-            window.localStorage.setItem("user_id", uId);
+        const storage = window.localStorage;
+        if (!storage.getItem('cart_size') || !Number.isSafeInteger(Number(storage.getItem('cart_size')))) {
+            storage.setItem('cart_size', 0);
+        }
+        if (!storage.getItem('user_id') || !Number.isSafeInteger(Number(storage.getItem('user_id')))) {
+            storage.setItem('user_id', 9999);
+        }
 
-        this.reloadCategoryList();
-        this.reloadProductsList();
-    }
-
-    reloadCategoryList() {
         ApiCustomerService.fetchAllCategory()
-            .then((res) => {
-                this.setState({ category: res.data.result })
-            });
-    }
+            .then(({ data }) => {
+                if (!Array.isArray(data.result)) throw new Error();
+                const categories = data.result.map((category) => ({
+                    ...category,
+                    ...rooms[category.categoryName.toLowerCase()],
+                }));
+                categories.sort((first, second) => (first.position ?? 6) - (second.position ?? 6));
+                this.setState({ categories });
+            })
+            .catch(() => this.setState({ categoryError: true }));
 
-    reloadProductsList() {
         ApiCustomerService.fetchProductsForHomePage()
-            .then((res) => {
-                window.localStorage.setItem("msg", res.data.message)
-                this.setState({ products: res.data.result })
+            .then(({ data }) => {
+                if (!Array.isArray(data.result)) throw new Error();
+                this.setState({ products: data.result }, this.updateFeaturedControls);
+            })
+            .catch(() => this.setState({ productError: true }));
+    }
+
+    componentWillUnmount() {
+        this.featuredResizeObserver?.disconnect();
+    }
+
+    async addProductToCart(product) {
+        const storage = window.localStorage;
+        this.setState({ addingProduct: product.id, cartFeedback: null });
+
+        let message;
+        try {
+            const { data } = await ApiCustomerService.addProductToCart({
+                userId: Number(storage.getItem('user_id')),
+                productId: product.id,
             });
-    }
+            if (data.status !== 'OK' || !data.result || data.result === 'product not added') {
+                throw new Error();
+            }
 
+            storage.setItem('cart_size', Number(storage.getItem('cart_size')) + 1);
+            storage.setItem('addressStatus', false);
+            message = 'Added to cart.';
+        } catch {
+            message = 'Could not add this item to your cart.';
+        }
 
-    selectcategory(id, name) {
-        window.localStorage.setItem("category_id", id);
-        window.localStorage.setItem("category_name", name);
-        this.props.history.push('/product-category');
+        this.setState({
+            addingProduct: null,
+            cartFeedback: { productId: product.id, message },
+        });
     }
-    
-    addProductToCart(product) {
-        let productCartId = {
-            userId: JSON.parse(window.localStorage.getItem("user_id")),
-            productId: product.id
-        };
-        ApiCustomerService.addProductToCart(productCartId)
-            .then((res) => {
-                this.setState({ message: res.data.result })
-            });
-        toast.success("Product added to cart successfully");
-            //////////////////////////////////////////////
-            // Swal.fire(
-            //     'Good job!',
-            //     '!! Items Added to Cart !!',
-            //     'success'
-            //   )
-        /////////////////////////////////////////////////////
-        JSON.stringify(window.localStorage.setItem("cart_size", JSON.parse(window.localStorage.getItem("cart_size")) + 1));
-        window.localStorage.setItem("addressStatus", false)
-        this.props.history.push('/home');
-    }
-
-    productDetails(product) {
-        window.localStorage.setItem("product_id", product.id);
-        this.props.history.push('/product-details');
-    }
-
 
     render() {
+        const {
+            activeBanner, rotateBanners, categories, products,
+            categoryError, productError, addingProduct, cartFeedback,
+            canScrollFeaturedBack, canScrollFeaturedForward,
+        } = this.state;
+        const offers = (products || [])
+            .filter((product) => product.price > product.finalPrice && product.finalPrice > 0)
+            .sort((first, second) => (second.price - second.finalPrice) - (first.price - first.finalPrice))
+            .slice(0, 3);
+
         return (
             <div className="HomeScreen">
                 <Navigation />
-                <div >
+                <main className="storefront-home">
+                    <h1 className="visually-hidden">UrbanFurnish</h1>
+                    <section
+                        className="storefront-home__hero"
+                        aria-label="Furniture collections"
+                        aria-roledescription="carousel"
+                        onFocus={(event) => {
+                            if (event.target.matches(':focus-visible')
+                                && !event.currentTarget.contains(event.relatedTarget)) {
+                                this.setState({ rotateBanners: false });
+                            }
+                        }}
+                    >
+                        <Carousel
+                            activeIndex={activeBanner}
+                            onSelect={(index, event) => this.setState(event
+                                ? { activeBanner: index, rotateBanners: false }
+                                : { activeBanner: index })}
+                            interval={rotateBanners ? 3000 : null}
+                            controls={false}
+                            indicators={false}
+                            slide={false}
+                            aria-live={rotateBanners ? 'off' : 'polite'}
+                        >
+                            {banners.map((banner) => {
+                                const category = categories?.find(
+                                    (room) => room.categoryName.toLowerCase() === banner.category
+                                );
 
-                    <table>
-                        < div id="carouselExampleInterval" class="carousel slide" data-bs-ride="carousel" >
-                            <div class="carousel-indicators">
-                                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" className="active" aria-current="true" aria-label="Slide 1"></button>
-                                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1" aria-label="Slide 2"></button>
-                                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2" aria-label="Slide 3"></button>
-                                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="3" aria-label="Slide 4"></button>
-                                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="4" aria-label="Slide 5"></button>
-                            </div>
-
-                            <div className="carousel-inner"  >
-                                <div className="carousel-item active" data-bs-interval="2000">
-                                    <Link to="/home">
-                                        <img src="https://ii1.pepperfry.com/media/wysiwyg/banners/Beds_2386-X-686-27012021.jpg" className="d-block w-100" alt="image1" />
-
-                                    </Link>
-                                </div>
-                                <div className="carousel-item" data-bs-interval="2000">
-                                    <img src="https://ii1.pepperfry.com/media/wysiwyg/banners/Sectional-Sofa_2386-X-686-27012021.jpg" className="d-block w-100 " alt="image2" />
-                                </div>
-                                <div className="carousel-item" data-bs-interval="2000">
-                                    <img src="https://ii1.pepperfry.com/media/wysiwyg/banners/Furniture_2386-X-686-27012021.jpg" className="d-block w-100 " alt="image3" />
-                                </div>
-                                <div className="carousel-item" data-bs-interval="2000">
-                                    <img src="https://ii1.pepperfry.com/media/wysiwyg/banners/Entertainment-Unit_2386-X-686.jpg" className="d-block w-100 " alt="image4" />
-                                </div>
-                                <div className="carousel-item" data-bs-interval="2000">
-                                    <img src="https://ii1.pepperfry.com/media/wysiwyg/banners/Mattresses_2386-X-686.jpg" className="d-block w-100 " alt="image5" />
-                                </div>
-
-                            </div>
-                            <button className="carousel-control-prev" type="button" data-bs-target="#carouselExampleInterval" data-bs-slide="prev">
-                                <span className="carousel-control-prev-icon" aria-hidden="true"></span>
-                                <span className="visually-hidden">Previous</span>
-                            </button>
-                            <button className="carousel-control-next" type="button" data-bs-target="#carouselExampleInterval" data-bs-slide="next">
-                                <span className="carousel-control-next-icon" aria-hidden="true"></span>
-                                <span className="visually-hidden">Next</span>
+                                return (
+                                    <Carousel.Item key={banner.image}>
+                                        <img className="storefront-home__hero-image" src={imagePath(banner.image)} alt="" />
+                                        <div className="storefront-home__banner-copy">
+                                            <h2>{banner.title}</h2>
+                                            {category ? (
+                                                <Link
+                                                    className="storefront-home__primary"
+                                                    to="/product-category"
+                                                    onClick={() => this.selectCategory(category)}
+                                                >
+                                                    Shop {category.label.toLowerCase()} <span aria-hidden="true">→</span>
+                                                </Link>
+                                            ) : (
+                                                <a className="storefront-home__primary" href="#shop-by-room">
+                                                    Shop by room <span aria-hidden="true">↓</span>
+                                                </a>
+                                            )}
+                                        </div>
+                                    </Carousel.Item>
+                                );
+                            })}
+                        </Carousel>
+                        <button
+                            className="storefront-home__arrow storefront-home__arrow--previous"
+                            type="button"
+                            onClick={() => this.moveBanner(-1)}
+                            aria-label="Previous slide"
+                        >
+                            <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
+                        </button>
+                        <button
+                            className="storefront-home__arrow storefront-home__arrow--next"
+                            type="button"
+                            onClick={() => this.moveBanner(1)}
+                            aria-label="Next slide"
+                        >
+                            <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                        </button>
+                        <div className="storefront-home__carousel-controls">
+                            {banners.map((banner, index) => (
+                                <button
+                                    className="storefront-home__slide-dot"
+                                    type="button"
+                                    key={banner.image}
+                                    aria-label={banner.title}
+                                    aria-current={index === activeBanner ? 'true' : undefined}
+                                    onClick={() => this.setState({ activeBanner: index, rotateBanners: false })}
+                                />
+                            ))}
+                            <button
+                                className="storefront-home__rotation"
+                                type="button"
+                                onClick={() => this.setState(({ rotateBanners }) => ({ rotateBanners: !rotateBanners }))}
+                            >
+                                {rotateBanners ? 'Pause' : 'Play'}
                             </button>
                         </div>
-                    </table>
-                </div>
+                    </section>
+                    <div className="storefront-home__content">
+                        <section id="shop-by-room" className="storefront-home__section" aria-labelledby="room-heading">
+                            <h2 id="room-heading">Shop by room</h2>
+                            {categoryError && <p role="status">Rooms are temporarily unavailable.</p>}
+                            {!categoryError && !categories && <p role="status">Loading rooms…</p>}
+                            {categories?.length === 0 && <p>No rooms are available yet.</p>}
+                            {categories?.length > 0 && (
+                                <ul className="storefront-home__rooms">
+                                    {categories.map((category) => (
+                                        <li key={category.id}>
+                                            <Link
+                                                className="storefront-home__room"
+                                                to="/product-category"
+                                                onClick={() => this.selectCategory(category)}
+                                            >
+                                                <img
+                                                    src={imagePath(category.image || category.categoryName + '.jpg')}
+                                                    alt=""
+                                                    loading="lazy"
+                                                />
+                                                <span className="storefront-home__room-name">
+                                                    {category.label || category.categoryName}
+                                                    <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
 
-                <br></br>
-
-                <img src="https://www.ulcdn.net/media/collection/listings/SimplyWud---LiPB---DESKTOP---Beds-Starting-From.jpg" width="100%"></img>
-                
-                {/* <div><BootstrapMulti/></div> */}
-                <div className="container " style={{ width: "90%" }}>
-                    <div class="row">
-                        <div className="col-md-5"><hr /></div>
-                        <div className="col-md-2" ><h4>Categories</h4></div>
-                        <div className="col-md-5"><hr /></div>
-                    </div>
-                </div>
-
-
-                <div className="container">
-                    <div className="row row-center">
-                        {this.state.category.map(cat =>
-                            <div className="product col-md-3" key={cat.id}>
-                                <div className="title">
-                                    <Link to="/product-category">
-                                        <a className="navbar-brand" name="" onClick={() => { this.selectcategory(cat.id, cat.categoryName) }}>
-                                            <img src={'/images/' + cat.categoryName + '.jpg'} className="d-block w-100 " alt="image" height="200px" width="200px" />
-                                        </a>
-                                    </Link>
-
-                                    <a className="nav-link" onClick={() => { this.selectcategory(cat.id, cat.categoryName) }}><h5 className="nameColor">{cat.categoryName}</h5></a>
-                                </div>
-                            </div>
+                        {offers.length > 0 && (
+                            <section className="storefront-home__section" aria-labelledby="offers-heading">
+                                <h2 id="offers-heading">Offers &amp; discounts</h2>
+                                <ul className="storefront-home__offers">
+                                    {offers.map((product) => (
+                                        <li key={product.id}>
+                                            <Link
+                                                className="storefront-home__offer"
+                                                to="/product-details"
+                                                onClick={() => window.localStorage.setItem('product_id', product.id)}
+                                            >
+                                                <div className="storefront-home__offer-detail">
+                                                    <strong>Save {money.format(product.price - product.finalPrice)}</strong>
+                                                    <h3>{product.productName}</h3>
+                                                    <p>
+                                                        {money.format(product.finalPrice)} <del>{money.format(product.price)}</del>
+                                                    </p>
+                                                </div>
+                                                <span className="storefront-home__offer-action">
+                                                    View offer <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
                         )}
-                    </div>
-                </div>
 
-                <div className="container " style={{ width: "100%" }}>
-                    <div class="row">
-                        <div className="col-md-5"><hr /></div>
-                        <div className="col-md-2"><h4>Top Products</h4></div>
-                        <div className="col-md-5"><hr /></div>
-                    </div>
-                </div>
-
-                <div className="container">
-                    <div className="row row-center">
-                        {this.state.products.map(product =>
-                            <div className="product col-md-3" key={product.id}>
-                                <div className="title">
-                                    <img src={'/images/' + product.productName + '.jpg'} className="d-block w-100 " alt="image" height="150px" width="50px" />
-                                    <a className="nav-link" onClick={() => { this.productDetails(product) }}><h5 className="nameColor">{product.productName}</h5></a>
-                                    <h5 className="nameColor7">₹. {product.finalPrice}</h5>
-                                    <h5 className="nameColor">₹. <strike>{product.price}</strike><span className="nameColor1">&nbsp; {product.discount}% off</span></h5>
-
-                                </div>
-                                <button
-                                    onClick={() => {
-                                        this.addProductToCart(product)
-                                    }}
-                                    className="btn btn-sm btn-success btn-add-to-cart">
-                                    Add To Cart
-                                </button>
+                        <section className="storefront-home__section" aria-labelledby="featured-heading">
+                            <div className="storefront-home__featured-heading">
+                                <h2 id="featured-heading">Featured furniture</h2>
+                                {(canScrollFeaturedBack || canScrollFeaturedForward) && (
+                                    <div className="storefront-home__featured-controls">
+                                        <button
+                                            type="button"
+                                            aria-label="Previous featured products"
+                                            aria-controls="featured-products"
+                                            disabled={!canScrollFeaturedBack}
+                                            onClick={() => this.scrollFeatured(-1)}
+                                        >
+                                            <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-label="Next featured products"
+                                            aria-controls="featured-products"
+                                            disabled={!canScrollFeaturedForward}
+                                            onClick={() => this.scrollFeatured(1)}
+                                        >
+                                            <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                                        </button>
+                                    </div>
+                                )}
                             </div>
-                        )}
-                    </div>
-                </div>
-               
-            </div >
-            
+                            {productError && <p role="status">Featured products are temporarily unavailable.</p>}
+                            {!productError && !products && <p role="status">Loading featured products…</p>}
+                            {products?.length === 0 && <p>No featured products are available yet.</p>}
+                            <ul
+                                id="featured-products"
+                                className="storefront-home__products"
+                                ref={this.featuredList}
+                                onScroll={this.updateFeaturedControls}
+                            >
+                                {products?.map((product) => {
+                                    const savings = product.price - product.finalPrice;
 
-        )
+                                    return (
+                                        <li className="storefront-home__product" key={product.id}>
+                                            <Link
+                                                className="storefront-home__product-link"
+                                                to="/product-details"
+                                                onClick={() => window.localStorage.setItem('product_id', product.id)}
+                                            >
+                                                <img
+                                                    src={imagePath(product.productName === 'Blue MDF Wooden Wall Decor Plates'
+                                                        ? product.productName + '.jpg.webp'
+                                                        : product.productName + '.jpg')}
+                                                    alt=""
+                                                    loading="lazy"
+                                                />
+                                                <h3>{product.productName}</h3>
+                                            </Link>
+                                            <div className="storefront-home__purchase">
+                                                <div>
+                                                    <p className="storefront-home__price">
+                                                        <strong className={savings > 0 ? 'storefront-home__sale-price' : undefined}>
+                                                            {money.format(product.finalPrice)}
+                                                        </strong>
+                                                        {savings > 0 && (
+                                                            <del>{money.format(product.price)}</del>
+                                                        )}
+                                                    </p>
+                                                    {savings > 0 && (
+                                                        <p className="storefront-home__savings">Save {money.format(savings)}</p>
+                                                    )}
+                                                </div>
+                                                <AddToCartButton
+                                                    productName={product.productName}
+                                                    disabled={addingProduct !== null}
+                                                    isAdding={addingProduct === product.id}
+                                                    onClick={() => this.addProductToCart(product)}
+                                                />
+                                            </div>
+                                            <div className="storefront-home__feedback" role="status">
+                                                {cartFeedback?.productId === product.id && cartFeedback.message}
+                                            </div>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </section>
+                    </div>
+                </main>
+            </div>
+        );
     }
-
 }
 
-
-export default HomeScreen
+export default HomeScreen;

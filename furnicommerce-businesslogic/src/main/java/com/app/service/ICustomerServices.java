@@ -19,7 +19,7 @@ public interface ICustomerServices {
 	
 	Product getProductById(int productId);
 	
-	String addProductToCart(Cart c);
+	String addProductToCart(int userId, int productId);
 	
 	List<Cart> getCartByuserId(int userId);
 	

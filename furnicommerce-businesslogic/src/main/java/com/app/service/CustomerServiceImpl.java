@@ -107,18 +107,19 @@ public class CustomerServiceImpl implements ICustomerServices {
 	}
 	
 	@Override
-	public String addProductToCart(Cart c) {
-		Cart cart = cartRepo.findByProductName(c.getProductName());
-		if(cart != null) {
-			int q = cart.getQty();
-			cart.setQty(c.getQty() + q);;
-		}else {
-			Cart ct = cartRepo.save(c);
-			if(ct != null)
-			return "!!! Items Added to Cart !!!";
+	public String addProductToCart(int userId, int productId) {
+		// Serialize adds for the same product, including when no cart row exists yet.
+		Product product = productRepo.findForCartUpdate(productId)
+				.orElseThrow(() -> new IllegalArgumentException("Product not found"));
+		Cart cart = cartRepo.findFirstByUserIdAndProductIdOrderByIdAsc(userId, productId);
+		if (cart == null) {
+			cartRepo.save(new Cart(productId, product.getProductName(), product.getDescription(),
+					product.getRating(), product.getPrice(), product.getDiscount(),
+					product.getFinalPrice(), 1, userId));
+		} else {
+			cart.setQty(cart.getQty() + 1);
 		}
-		
-		return "product not added";
+		return "!!! Items Added to Cart !!!";
 	}
 	
 	@Override
