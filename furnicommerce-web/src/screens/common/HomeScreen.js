@@ -8,7 +8,7 @@ import ApiCustomerService from '../../services/customer/ApiCustomerService';
 import './HomeScreen.css';
 
 const rooms = {
-    home: { label: 'Living room', image: 'Home.jpg', position: 0 },
+    home: { label: 'Living room', image: 'urbanfurnish-living-room.jpg', position: 0 },
     bedroom: { label: 'Bedroom', image: 'Bedroom.jpg', position: 1 },
     'kitchen&dining': { label: 'Kitchen & dining', image: 'Kitchen&Dining.jpg', position: 2 },
     kidsroom: { label: 'Kids’ room', image: 'KidsRoom.jpg', position: 3 },
@@ -116,6 +116,10 @@ class HomeScreen extends Component {
             activeBanner, rotateBanners, categories, products,
             categoryError, productError, addingProduct, cartFeedback,
         } = this.state;
+        const offers = (products || [])
+            .filter((product) => product.price > product.finalPrice && product.finalPrice > 0)
+            .sort((first, second) => (second.price - second.finalPrice) - (first.price - first.finalPrice))
+            .slice(0, 3);
 
         return (
             <div className="HomeScreen">
@@ -138,7 +142,7 @@ class HomeScreen extends Component {
                             onSelect={(index, event) => this.setState(event
                                 ? { activeBanner: index, rotateBanners: false }
                                 : { activeBanner: index })}
-                            interval={rotateBanners ? 6000 : null}
+                            interval={rotateBanners ? 3000 : null}
                             controls={false}
                             indicators={false}
                             slide={false}
@@ -229,7 +233,8 @@ class HomeScreen extends Component {
                                                     loading="lazy"
                                                 />
                                                 <span className="storefront-home__room-name">
-                                                    {category.label || category.categoryName} <span aria-hidden="true">→</span>
+                                                    {category.label || category.categoryName}
+                                                    <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
                                                 </span>
                                             </Link>
                                         </li>
@@ -237,6 +242,34 @@ class HomeScreen extends Component {
                                 </ul>
                             )}
                         </section>
+
+                        {offers.length > 0 && (
+                            <section className="storefront-home__section" aria-labelledby="offers-heading">
+                                <h2 id="offers-heading">Offers &amp; discounts</h2>
+                                <ul className="storefront-home__offers">
+                                    {offers.map((product) => (
+                                        <li key={product.id}>
+                                            <Link
+                                                className="storefront-home__offer"
+                                                to="/product-details"
+                                                onClick={() => window.localStorage.setItem('product_id', product.id)}
+                                            >
+                                                <div className="storefront-home__offer-detail">
+                                                    <strong>Save {money.format(product.price - product.finalPrice)}</strong>
+                                                    <h3>{product.productName}</h3>
+                                                    <p>
+                                                        {money.format(product.finalPrice)} <del>{money.format(product.price)}</del>
+                                                    </p>
+                                                </div>
+                                                <span className="storefront-home__offer-action">
+                                                    View offer <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
 
                         <section className="storefront-home__section" aria-labelledby="featured-heading">
                             <h2 id="featured-heading">Featured furniture</h2>
