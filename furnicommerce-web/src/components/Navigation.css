@@ -1,0 +1,231 @@
+.site-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: 'links brand tools';
+    align-items: center;
+    gap: 0.75rem clamp(1rem, 2vw, 2.5rem);
+    padding: 0.65rem clamp(1rem, 2vw, 2.5rem);
+    background: #111;
+    color: #fff;
+    border-bottom: 1px solid #282828;
+}
+
+.site-nav__links,
+.site-nav__tools,
+.site-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.site-nav__links {
+    grid-area: links;
+}
+
+.site-nav__tools {
+    grid-area: tools;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.site-nav__brand {
+    grid-area: brand;
+    justify-self: center;
+    color: #fff;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.35rem, 2.1vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.site-nav__brand:hover {
+    color: #fff;
+    text-decoration: none;
+}
+
+.site-nav .site-nav__control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0.45rem 0.75rem;
+    border: 0;
+    border-radius: 0.55rem;
+    color: #fff;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.site-nav .site-nav__control:hover,
+.site-nav__dropdown.show .site-nav__control {
+    color: #fff;
+    background: #292929;
+}
+
+.site-nav__category-icon {
+    display: none;
+}
+
+.site-nav__search {
+    display: flex;
+    align-items: center;
+    flex: 1 1 21rem;
+    max-width: 22rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    border-radius: 0.7rem;
+    background: #f4f3f0;
+    color: #242424;
+}
+
+.site-nav__search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.site-nav__search input::placeholder {
+    color: #666;
+}
+
+.site-nav__search input:focus {
+    outline: none;
+}
+
+.site-nav__search:focus-within {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.site-nav__search button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.75rem;
+    height: 1.65rem;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid #d1cfca;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.site-nav__search button:hover {
+    color: #626262;
+}
+
+.site-nav__search button:focus-visible {
+    outline: 2px solid #242424;
+    outline-offset: -2px;
+}
+
+.site-nav__count {
+    min-width: 1.15rem;
+    padding-inline: 0.2rem;
+    border-radius: 2rem;
+    background: #eee;
+    color: #111;
+    font-size: 0.72rem;
+    line-height: 1.15rem;
+    text-align: center;
+}
+
+.site-nav__dropdown .dropdown-menu {
+    min-width: 11rem;
+    padding: 0.35rem;
+    border: 1px solid #e4e1dc;
+    border-radius: 0.7rem;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16);
+}
+
+.site-nav__dropdown .dropdown-item,
+.site-nav__dropdown .dropdown-item-text {
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.35rem;
+    color: #222;
+    font-size: 0.9rem;
+}
+
+.site-nav__dropdown .dropdown-item:hover,
+.site-nav__dropdown .dropdown-item:focus {
+    background: #efeeeb;
+}
+
+.site-nav :is(.site-nav__brand, .site-nav__control):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+@media (max-width: 65rem) {
+    .site-nav {
+        grid-template-areas: 'links brand actions';
+    }
+
+    .site-nav__tools {
+        display: contents;
+    }
+
+    .site-nav__actions {
+        grid-area: actions;
+        justify-content: flex-end;
+    }
+
+    .site-nav__search {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        max-width: none;
+    }
+}
+
+@media (max-width: 40rem) {
+    .site-nav {
+        gap: 0.5rem;
+        padding-inline: 0.65rem;
+    }
+
+    .site-nav .site-nav__control {
+        padding-inline: 0.35rem;
+    }
+
+    .site-nav .site-nav__home,
+    .site-nav .site-nav__label,
+    .site-nav__dropdown .dropdown-toggle::after {
+        display: none;
+    }
+
+    .site-nav .site-nav__category-icon {
+        display: inline-block;
+    }
+
+    .site-nav__cart {
+        position: relative;
+        width: 2.75rem;
+    }
+
+    .site-nav__count {
+        position: absolute;
+        top: 0.125rem;
+        right: 0.05rem;
+        min-width: 0.95rem;
+        font-size: 0.65rem;
+        line-height: 0.95rem;
+    }
+}
