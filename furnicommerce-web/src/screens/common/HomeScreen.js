@@ -32,6 +32,8 @@ const money = new Intl.NumberFormat('en-IN', {
 const imagePath = (filename) => '/images/' + encodeURIComponent(filename);
 
 class HomeScreen extends Component {
+    featuredList = React.createRef();
+
     state = {
         activeBanner: 0,
         rotateBanners: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
@@ -41,6 +43,8 @@ class HomeScreen extends Component {
         productError: false,
         addingProduct: null,
         cartFeedback: null,
+        canScrollFeaturedBack: false,
+        canScrollFeaturedForward: false,
     };
 
     selectCategory(category) {
@@ -55,7 +59,32 @@ class HomeScreen extends Component {
         }));
     };
 
+    updateFeaturedControls = () => {
+        const list = this.featuredList.current;
+        const canScrollFeaturedBack = list.scrollLeft > 1;
+        const canScrollFeaturedForward = list.scrollWidth - list.clientWidth - list.scrollLeft > 1;
+        this.setState((state) => (
+            state.canScrollFeaturedBack === canScrollFeaturedBack
+            && state.canScrollFeaturedForward === canScrollFeaturedForward
+                ? null
+                : { canScrollFeaturedBack, canScrollFeaturedForward }
+        ));
+    };
+
+    scrollFeatured(direction) {
+        const list = this.featuredList.current;
+        const [first, second] = list.children;
+        const step = second.offsetLeft - first.offsetLeft;
+        const cardsPerPage = Math.max(1, Math.floor((list.clientWidth + step - first.offsetWidth + 1) / step));
+        list.scrollBy({ left: direction * step * cardsPerPage });
+    }
+
     componentDidMount() {
+        if (window.ResizeObserver) {
+            this.featuredResizeObserver = new ResizeObserver(this.updateFeaturedControls);
+            this.featuredResizeObserver.observe(this.featuredList.current);
+        }
+
         const storage = window.localStorage;
         if (!storage.getItem('cart_size') || !Number.isSafeInteger(Number(storage.getItem('cart_size')))) {
             storage.setItem('cart_size', 0);
@@ -79,9 +108,13 @@ class HomeScreen extends Component {
         ApiCustomerService.fetchProductsForHomePage()
             .then(({ data }) => {
                 if (!Array.isArray(data.result)) throw new Error();
-                this.setState({ products: data.result });
+                this.setState({ products: data.result }, this.updateFeaturedControls);
             })
             .catch(() => this.setState({ productError: true }));
+    }
+
+    componentWillUnmount() {
+        this.featuredResizeObserver?.disconnect();
     }
 
     async addProductToCart(product) {
@@ -115,6 +148,7 @@ class HomeScreen extends Component {
         const {
             activeBanner, rotateBanners, categories, products,
             categoryError, productError, addingProduct, cartFeedback,
+            canScrollFeaturedBack, canScrollFeaturedForward,
         } = this.state;
         const offers = (products || [])
             .filter((product) => product.price > product.finalPrice && product.finalPrice > 0)
@@ -272,13 +306,44 @@ class HomeScreen extends Component {
                         )}
 
                         <section className="storefront-home__section" aria-labelledby="featured-heading">
-                            <h2 id="featured-heading">Featured furniture</h2>
+                            <div className="storefront-home__featured-heading">
+                                <h2 id="featured-heading">Featured furniture</h2>
+                                {(canScrollFeaturedBack || canScrollFeaturedForward) && (
+                                    <div className="storefront-home__featured-controls">
+                                        <button
+                                            type="button"
+                                            aria-label="Previous featured products"
+                                            aria-controls="featured-products"
+                                            disabled={!canScrollFeaturedBack}
+                                            onClick={() => this.scrollFeatured(-1)}
+                                        >
+                                            <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-label="Next featured products"
+                                            aria-controls="featured-products"
+                                            disabled={!canScrollFeaturedForward}
+                                            onClick={() => this.scrollFeatured(1)}
+                                        >
+                                            <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
                             {productError && <p role="status">Featured products are temporarily unavailable.</p>}
                             {!productError && !products && <p role="status">Loading featured products…</p>}
                             {products?.length === 0 && <p>No featured products are available yet.</p>}
-                            {products?.length > 0 && (
-                                <ul className="storefront-home__products">
-                                    {products.map((product) => (
+                            <ul
+                                id="featured-products"
+                                className="storefront-home__products"
+                                ref={this.featuredList}
+                                onScroll={this.updateFeaturedControls}
+                            >
+                                {products?.map((product) => {
+                                    const savings = product.price - product.finalPrice;
+
+                                    return (
                                         <li className="storefront-home__product" key={product.id}>
                                             <Link
                                                 className="storefront-home__product-link"
@@ -295,11 +360,16 @@ class HomeScreen extends Component {
                                                 <h3>{product.productName}</h3>
                                             </Link>
                                             <p className="storefront-home__price">
-                                                <strong>{money.format(product.finalPrice)}</strong>
-                                                {product.price > product.finalPrice && (
+                                                <strong className={savings > 0 ? 'storefront-home__sale-price' : undefined}>
+                                                    {money.format(product.finalPrice)}
+                                                </strong>
+                                                {savings > 0 && (
                                                     <del>{money.format(product.price)}</del>
                                                 )}
                                             </p>
+                                            {savings > 0 && (
+                                                <p className="storefront-home__savings">Save {money.format(savings)}</p>
+                                            )}
                                             <button
                                                 className="storefront-home__add"
                                                 type="button"
@@ -312,9 +382,9 @@ class HomeScreen extends Component {
                                                 {cartFeedback?.productId === product.id && cartFeedback.message}
                                             </div>
                                         </li>
-                                    ))}
-                                </ul>
-                            )}
+                                    );
+                                })}
+                            </ul>
                         </section>
                     </div>
                 </main>
