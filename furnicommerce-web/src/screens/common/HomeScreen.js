@@ -3,6 +3,7 @@ import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Carousel from 'react-bootstrap/Carousel';
 import { Link } from 'react-router-dom';
+import AddToCartButton from '../../components/AddToCartButton';
 import Navigation from '../../components/Navigation';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 import './HomeScreen.css';
@@ -359,25 +360,27 @@ class HomeScreen extends Component {
                                                 />
                                                 <h3>{product.productName}</h3>
                                             </Link>
-                                            <p className="storefront-home__price">
-                                                <strong className={savings > 0 ? 'storefront-home__sale-price' : undefined}>
-                                                    {money.format(product.finalPrice)}
-                                                </strong>
-                                                {savings > 0 && (
-                                                    <del>{money.format(product.price)}</del>
-                                                )}
-                                            </p>
-                                            {savings > 0 && (
-                                                <p className="storefront-home__savings">Save {money.format(savings)}</p>
-                                            )}
-                                            <button
-                                                className="storefront-home__add"
-                                                type="button"
-                                                disabled={addingProduct !== null}
-                                                onClick={() => this.addProductToCart(product)}
-                                            >
-                                                {addingProduct === product.id ? 'Adding…' : 'Add to cart'}
-                                            </button>
+                                            <div className="storefront-home__purchase">
+                                                <div>
+                                                    <p className="storefront-home__price">
+                                                        <strong className={savings > 0 ? 'storefront-home__sale-price' : undefined}>
+                                                            {money.format(product.finalPrice)}
+                                                        </strong>
+                                                        {savings > 0 && (
+                                                            <del>{money.format(product.price)}</del>
+                                                        )}
+                                                    </p>
+                                                    {savings > 0 && (
+                                                        <p className="storefront-home__savings">Save {money.format(savings)}</p>
+                                                    )}
+                                                </div>
+                                                <AddToCartButton
+                                                    productName={product.productName}
+                                                    disabled={addingProduct !== null}
+                                                    isAdding={addingProduct === product.id}
+                                                    onClick={() => this.addProductToCart(product)}
+                                                />
+                                            </div>
                                             <div className="storefront-home__feedback" role="status">
                                                 {cartFeedback?.productId === product.id && cartFeedback.message}
                                             </div>
