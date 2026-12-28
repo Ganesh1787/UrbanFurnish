@@ -1,51 +1,73 @@
-# UrbanFurnish
+# UrbanFurnish setup
 
-UrbanFurnish is a full-stack furniture storefront with tools for the people who manage products and fulfill orders. Customers can browse furniture, add items to a cart, and view their order history. Suppliers, administrators, and delivery staff have dedicated screens for their work.
+## Prerequisites
 
-## Project highlights
+- Java 17 and Maven 3
+- Node.js and npm
+- MySQL 8 for local development, or Docker Desktop with Docker Compose
 
-| Role | What you can do |
+## Database setup
+
+Use the `urbanfurnish` schema. Create an empty schema for a new standalone MySQL installation. Docker Compose creates the schema when it initializes a fresh MySQL volume.
+
+Set `FLYWAY_URL`, `FLYWAY_USER`, and `FLYWAY_PASSWORD` in your terminal. Use a MySQL account authorized to run migrations. Choose the JDBC URL for your environment.
+
+| Environment | Flyway JDBC URL from the host |
 | --- | --- |
-| Customer | Browse by category, search for furniture, view product details, manage a cart, and review past orders. |
-| Supplier | Add products and update existing listings. |
-| Administrator | Manage suppliers and delivery staff, and review pending and delivered orders. |
-| Delivery staff | Review pending and delivered orders and open their details. |
+| Standalone MySQL | `jdbc:mysql://localhost:3306/urbanfurnish` |
+| Docker Compose MySQL | `jdbc:mysql://localhost:3307/urbanfurnish` |
 
-The project also includes a checkout interface, account and address management, and code for Google sign-in and one-time passwords. See the setup guides below for authentication configuration.
+From the repository root, apply and validate the migrations.
 
-## Architecture
+```sh
+mvn -f furnicommerce-businesslogic/pom.xml flyway:migrate flyway:validate
+```
 
-| Component | Technology | Source |
-| --- | --- | --- |
-| Storefront and staff screens | React 17, React Router, Redux, Bootstrap | [furnicommerce-web](furnicommerce-web/) |
-| REST API and business logic | Java 8, Spring Boot 2.4, Spring Data JPA, Maven | [furnicommerce-businesslogic](furnicommerce-businesslogic/) |
-| Database | MySQL 8 in the Compose setup | [SQL scripts](furnicommerce-businesslogic/src/main/resources/sql/) |
-| Local environment | Docker Compose | [docker-compose.yml](docker-compose.yml) |
+For an existing database without Flyway history, back it up and verify it matches the [baseline schema](furnicommerce-businesslogic/db/migration/V1__baseline_schema.sql). Run `mvn -f furnicommerce-businesslogic/pom.xml flyway:baseline` once before applying migrations. If an existing Compose volume still uses the previous schema name, restore its data into `urbanfurnish` before baselining.
 
 ## Run locally
 
-Install Docker Desktop or Docker Engine with the Compose plugin. From the repository root, run:
+Start MySQL on port `3306` and complete the database setup. On Windows, a standalone installation may use the `MySQL80` service. The backend uses the `dev` profile by default.
+
+Set `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` in your backend terminal or IDE run configuration. Set `URBANFURNISH_DEV_DB_HOST` or `URBANFURNISH_DEV_DB_PORT` if MySQL uses a different address.
 
 ```sh
+mvn -f furnicommerce-businesslogic/pom.xml spring-boot:run
+```
+
+In a second terminal, install the frontend dependencies and start the storefront.
+
+```sh
+npm --prefix furnicommerce-web install
+npm --prefix furnicommerce-web start
+```
+
+Open the [storefront](http://localhost:3000). The backend listens on `http://localhost:8080`.
+
+## Run with Docker Compose
+
+Start MySQL and check that its service is healthy.
+
+```sh
+docker compose up -d mysql
+docker compose ps mysql
+```
+
+Run the [database setup](#database-setup) using the Compose JDBC URL on port `3307`. Then package the backend and start the stack.
+
+```sh
+mvn -f furnicommerce-businesslogic/pom.xml package
 docker compose up --build
 ```
 
-| Service | Local address |
-| --- | --- |
-| Storefront | [http://localhost:3000](http://localhost:3000) |
-| Backend | `http://localhost:8080` |
-| MySQL | `localhost:3307` |
+The [storefront](http://localhost:3000) and backend use the same host ports as local development. Compose selects the `docker` profile, which connects to MySQL at `mysql:3306` inside the Compose network.
 
-The Compose file starts MySQL with a persistent volume. It does not automatically import the SQL dump. If you need existing catalog or account data for a demo, review the [SQL scripts](furnicommerce-businesslogic/src/main/resources/sql/) before importing them into your local database.
+## Tests and frontend build
 
-To stop the containers while keeping the database volume:
+Run these commands from the repository root after installing the frontend dependencies.
 
 ```sh
-docker compose down
+mvn -f furnicommerce-businesslogic/pom.xml test
+npm --prefix furnicommerce-web test -- --watchAll=false --runInBand
+npm --prefix furnicommerce-web run build
 ```
-
-## Setup guides
-
-- [Login setup](furnicommerce-web/LOGIN_SETUP_GUIDE.md)
-- [Google OAuth and OTP](furnicommerce-web/README_OAUTH.md)
-- [Backend implementation](furnicommerce-businesslogic/BACKEND_IMPLEMENTATION_GUIDE.md)

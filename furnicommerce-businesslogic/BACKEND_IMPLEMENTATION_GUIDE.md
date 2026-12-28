@@ -119,7 +119,7 @@ otp.expiry-minutes=10
 otp.max-attempts=5
 
 # Database
-spring.datasource.url=jdbc:mysql://localhost:3306/furnicommerce?useSSL=false&serverTimezone=UTC
+spring.datasource.url=jdbc:mysql://localhost:3306/urbanfurnish?useSSL=false&serverTimezone=UTC
 spring.datasource.username=root
 spring.datasource.password=your_password
 

@@ -1,7 +1,14 @@
 package com.app.controller;
 
+import java.util.List;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+import javax.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,90 +18,100 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.app.dto.LoginRequest;
+import com.app.dto.PasswordChangeRequest;
 import com.app.dto.ResponseDTO;
+import com.app.dto.SignupRequest;
 import com.app.dto.UserDTO;
 import com.app.pojos.Address;
+import com.app.pojos.Role;
 import com.app.pojos.User;
 import com.app.service.UserServiceImpl;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/customers")
-@CrossOrigin
+@CrossOrigin(origins = "${URBANFURNISH_WEB_ORIGIN:http://localhost:3000}", allowCredentials = "true")
 public class UserController {
+	private static final String SESSION_USER_ID = "authenticatedUserId";
+
 	@Autowired
 	private UserServiceImpl userService;
 	
-	public UserController() {
-		System.out.println("in ctor of "+getClass().getName());
+	@PostMapping("/login")
+	public ResponseDTO<UserDTO> authenticateUser(@RequestBody LoginRequest loginRequest, HttpServletRequest request) {
+		User user = userService.authenticateUser(loginRequest);
+		invalidateSession(request);
+		request.getSession().setAttribute(SESSION_USER_ID, user.getId());
+		return new ResponseDTO<>(HttpStatus.OK, "Signed in", UserDTO.from(user));
 	}
 
-	@PostMapping("/login")
-	public ResponseDTO<?> authenticateUser(@RequestBody LoginRequest loginRequest){
-		System.out.println("in authenticateUser: "+loginRequest);
-		try {
-			User u = userService.authenticateUser(loginRequest);
-			// DO NOT log u directly, as it triggers lazy loading!
-			System.out.println("User id: " + u.getId() + ", email: " + u.getEmail());
-			Map<String, Object> stringMap = new java.util.HashMap<>();
-			stringMap.put("id", u.getId());
-			stringMap.put("email", u.getEmail());
-			stringMap.put("firstName", u.getFirstName());
-			stringMap.put("lastName", u.getLastName());
-			stringMap.put("role", u.getRole().toString());
-			stringMap.put("phone", u.getPhone());
-			return new ResponseDTO<>(HttpStatus.OK, "User Added", stringMap);
-		} catch (RuntimeException e) {
-			System.out.println("err in authenticateUser : "+e);
-			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "User Not Added", null);
+	@GetMapping("/session")
+	public ResponseEntity<ResponseDTO<UserDTO>> getSession(HttpServletRequest request) {
+		UserDTO account = UserDTO.from(requireSignedInUser(request));
+		return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+				.body(new ResponseDTO<>(HttpStatus.OK, "Signed in", account));
+	}
+
+	@DeleteMapping("/session")
+	public ResponseEntity<Void> logout(HttpServletRequest request) {
+		invalidateSession(request);
+		return ResponseEntity.noContent().build();
+	}
+
+	private void invalidateSession(HttpServletRequest request) {
+		HttpSession session = request.getSession(false);
+		if (session != null) {
+			session.invalidate();
 		}
 	}
-	
-	@PostMapping("/signup")
-	public ResponseDTO<?> createAccount(@RequestBody User user){
-		System.out.println("in createAccount: "+user);
-		try {		
-			return new ResponseDTO<>(HttpStatus.OK, "User Added", userService.createAccount(user));
-		}catch (RuntimeException e) {
-			System.out.println("err in createAccount : "+e);
-			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "User Not Added", null);
+
+	private User requireSignedInUser(HttpServletRequest request) {
+		HttpSession session = request.getSession(false);
+		Integer userId = session == null ? null : (Integer) session.getAttribute(SESSION_USER_ID);
+		User user = userService.findSessionUser(userId);
+		if (user == null || user.getRole() == null) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in first");
 		}
+		return user;
+	}
+
+	private void requireAdministrator(HttpServletRequest request) {
+		if (requireSignedInUser(request).getRole() != Role.ADMIN) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Administrator access is required");
+		}
+	}
+
+	@PostMapping("/signup")
+	public ResponseDTO<String> createAccount(@Valid @RequestBody SignupRequest account) {
+		return new ResponseDTO<>(HttpStatus.OK, "User added", userService.createAccount(account, Role.CUSTOMER));
+	}
+
+	@PostMapping("/signup/delivery")
+	public ResponseDTO<String> addDeliveryAccount(@Valid @RequestBody SignupRequest account, HttpServletRequest request) {
+		requireAdministrator(request);
+		return new ResponseDTO<>(HttpStatus.OK, "Delivery account added", userService.createAccount(account, Role.DELIVERY_BOY));
 	}
 	
 	@PutMapping("/signup/{categoryName}")
-	public ResponseDTO<?> addSupplierAccount(@PathVariable String categoryName, @RequestBody User user){
-		System.out.println("in addSupplierAccount: "+user);
-		try {		
-			return new ResponseDTO<>(HttpStatus.OK, "User Added", userService.addSupplierAccount(categoryName, user));
-		}catch (RuntimeException e) {
-			System.out.println("err in addSupplierAccount : "+e);
-			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "User Not Added", null);
-		}
+	public ResponseDTO<Integer> addSupplierAccount(@PathVariable String categoryName,
+			@Valid @RequestBody SignupRequest account, HttpServletRequest request) {
+		requireAdministrator(request);
+		return new ResponseDTO<>(HttpStatus.OK, "Supplier added", userService.addSupplierAccount(categoryName, account));
 	}
 	
 	@PutMapping("/edit-profile/{userId}")
-	public ResponseDTO<?> editProfile(@PathVariable int userId,@RequestBody UserDTO userDTO){
-		System.out.println("in editProfile: "+userDTO);
-		try {	
-			return new ResponseDTO<>(HttpStatus.OK, "Edit User Success", userService.editProfile(userId, userDTO));
-		}catch (RuntimeException e) {
-			System.out.println("err in editProfile : "+e);
-			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "Edit User Failed", null);
-		}
+	public ResponseDTO<UserDTO> editProfile(@PathVariable int userId, @Valid @RequestBody UserDTO userDTO) {
+		return new ResponseDTO<>(HttpStatus.OK, "Edit User Success", userService.editProfile(userId, userDTO));
 	}
 	
-	@PutMapping("/change_pwd/{userId}/{pwd}")
-	public ResponseDTO<?> changePassword(@PathVariable int userId,@PathVariable String pwd){
-		System.out.println("in changePassword: "+userId + "Pass : "+pwd);
-		try {	
-			return new ResponseDTO<>(HttpStatus.OK, "Password Changed successfully", userService.changePassword(userId, pwd));
-		}catch (RuntimeException e) {
-			System.out.println("err in changePassword : "+e);
-			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "Password Changed Failed", null);
-		}
+	@PutMapping("/password")
+	public ResponseEntity<Void> changePassword(@RequestBody PasswordChangeRequest passwords, HttpServletRequest request) {
+		User user = requireSignedInUser(request);
+		userService.changePassword(user.getId(), passwords.getCurrentPassword(), passwords.getNewPassword());
+		invalidateSession(request);
+		return ResponseEntity.noContent().build();
 	}
 	
 	@GetMapping("/address/{userId}")
@@ -120,25 +137,13 @@ public class UserController {
 	}
 	
 	@GetMapping("/supplierlist")
-	public ResponseDTO<?> getSupplierList(){
-		System.out.println("in getSupplierList");
-		try {	
-			return new ResponseDTO<>(HttpStatus.OK, "Supplier List added successfully", userService.getAllSupplier());
-		}catch (RuntimeException e) {
-			System.out.println("err in getSupplierList : "+e);
-			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "Supplier List Not Added", null);
-		}
+	public ResponseDTO<List<UserDTO>> getSupplierList() {
+		return new ResponseDTO<>(HttpStatus.OK, "Supplier List added successfully", userService.getUsersByRole(Role.SUPPLIER));
 	}
 	
 	@GetMapping("/deliveryboylist")
-	public ResponseDTO<?> getDeliveryBoyList(){
-		System.out.println("in getDeliveryBoyList");
-		try {	
-			return new ResponseDTO<>(HttpStatus.OK, "DeliveryBoy List added successfully", userService.getAllDeliveryBoy());
-		}catch (RuntimeException e) {
-			System.out.println("err in getDeliveryBoyList : "+e);
-			return new ResponseDTO<>(HttpStatus.INTERNAL_SERVER_ERROR, "DeliveryBoy List Not Added", null);
-		}
+	public ResponseDTO<List<UserDTO>> getDeliveryBoyList() {
+		return new ResponseDTO<>(HttpStatus.OK, "DeliveryBoy List added successfully", userService.getUsersByRole(Role.DELIVERY_BOY));
 	}
 	
 	@GetMapping("/addressdetails/{orderId}")

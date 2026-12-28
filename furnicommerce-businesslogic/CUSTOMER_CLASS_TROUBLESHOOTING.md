@@ -210,7 +210,7 @@ mysql -u root -p furnicommerce < customer_schema_update.sql
 # Connect to MySQL
 mysql -u root -p
 # Select database
-USE furnicommerce;
+USE urbanfurnish;
 # Paste SQL from customer_schema_update.sql and run
 ```
 
@@ -248,7 +248,7 @@ DESC customers;
 
 ```properties
 # Database Configuration
-spring.datasource.url=jdbc:mysql://localhost:3306/furnicommerce?useSSL=false&serverTimezone=UTC
+spring.datasource.url=jdbc:mysql://localhost:3306/urbanfurnish?useSSL=false&serverTimezone=UTC
 spring.datasource.username=root
 spring.datasource.password=your_password
 spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver

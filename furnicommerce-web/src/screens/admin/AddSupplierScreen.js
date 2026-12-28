@@ -22,7 +22,6 @@ class AddSupplierScreen extends Component {
       email: '',
       password: '',
       phone: '',
-      role:'SUPPLIER',
       categoryName:'',
       message: ''
   }
@@ -35,7 +34,7 @@ onChange = (e) =>
     registerUser = (e) => {
       e.preventDefault();
       const regex = /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
-      let user = {firstName: this.state.firstName, lastName: this.state.lastName, email: this.state.email, password: this.state.password, phone: this.state.phone, role:this.state.role};
+      let user = {firstName: this.state.firstName, lastName: this.state.lastName, email: this.state.email, password: this.state.password, phone: this.state.phone};
       if(!this.state.email || regex.test(this.state.email) === false){
         this.setState({
             error: "Email is not valid"
@@ -43,17 +42,11 @@ onChange = (e) =>
       
         ApiCustomerService.addSupplier(this.state.categoryName, user)
        .then(res => {
-        
-            
-             
-            if(res.data.result === null){
-              toast.error("Email Addreess Already Registered")
-            }
-            if(res.data.result !== null){
-              this.setState({message : 'Supplier Add successfully.'});
-              this.props.history.push('/addaddress/'+res.data.result);
-            }
-            
+            this.props.history.push('/addaddress/' + res.data.result);
+          })
+          .catch(error => {
+            const status = error.response?.status;
+            toast.error(status === 401 || status === 403 ? 'Sign in as an administrator.' : 'Could not create the supplier account. Check the details and password.');
           });
   }
 
@@ -90,7 +83,7 @@ onChange = (e) =>
        <div className="row mb-3">
           <label className="col-sm-4 col-form-label">Password</label>
           <div className="col-sm-8">
-              <input type="password" className="form-control" name="password" value={this.state.password} onChange={this.onChange}/>
+              <input type="password" className="form-control" name="password" autoComplete="new-password" minLength={8} maxLength={72} value={this.state.password} onChange={this.onChange}/>
           </div>
        </div>
 

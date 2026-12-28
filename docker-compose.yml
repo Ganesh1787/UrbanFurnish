@@ -6,7 +6,7 @@ services:
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: furnicommerce
+      MYSQL_DATABASE: urbanfurnish
     ports:
       - "3307:3306"
     volumes:
@@ -27,6 +27,7 @@ services:
       - "8080:8080"
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      URBANFURNISH_WEB_ORIGIN: ${URBANFURNISH_WEB_ORIGIN:-http://localhost:3000}
     volumes:
       - "D:/PROJECT DAC/DacProject/app/public/images:/app/images"
 

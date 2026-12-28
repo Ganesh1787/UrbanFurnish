@@ -1,14 +1,9 @@
 package com.app.dto;
 
-import javax.persistence.Column;
-
 public class LoginRequest {
-	@Column(length = 30, nullable = false, unique = true)
 	private String email;
-	@Column(length = 20, nullable = false)
 	private String password;
 	public LoginRequest() {
-		// TODO Auto-generated constructor stub
 	}
 	public LoginRequest(String email, String password) {
 		super();
@@ -27,9 +22,4 @@ public class LoginRequest {
 	public void setPassword(String password) {
 		this.password = password;
 	}
-	@Override
-	public String toString() {
-		return "LoginRequest [email=" + email + ", password=" + password + "]";
-	}
-
 }
