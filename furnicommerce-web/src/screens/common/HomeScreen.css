@@ -7,6 +7,7 @@
     --muted: #61564d;
     --paper: #fff;
     --line: #d9d0c4;
+    --image-radius: 0.875rem;
     background: var(--paper);
     color: var(--ink);
     padding: clamp(0.625rem, 1vw, 1.25rem) 0 clamp(3rem, 7vw, 6.5rem);
@@ -23,7 +24,7 @@
     margin-inline: clamp(0.625rem, 1.25vw, 1.5rem);
     overflow: hidden;
     border: 1px solid #51453b;
-    border-radius: clamp(0.75rem, 1.2vw, 1.25rem);
+    border-radius: var(--image-radius);
     background: #29231f;
     color: #fff;
 }
@@ -110,7 +111,6 @@
     padding: 0 0.4rem;
 }
 
-.storefront-home__arrow,
 .storefront-home__carousel-controls button {
     display: grid;
     place-items: center;
@@ -129,11 +129,27 @@
     z-index: 2;
     top: 50%;
     transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: clamp(2.75rem, 3.2vw, 3.5rem);
+    aspect-ratio: 1;
     padding: 0;
-    background: rgba(36, 31, 28, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    font-size: 1.85rem;
-    width: 2.75rem;
+    background: #fffdf9;
+    border: 1px solid #e3d9ca;
+    border-radius: 0.875rem;
+    color: var(--ink);
+    box-shadow: 0 4px 14px rgba(20, 15, 12, 0.24);
+    font-size: 1.125rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.storefront-home__arrow:hover {
+    background: #eee6db;
+}
+
+.storefront-home__arrow:active {
+    box-shadow: 0 1px 5px rgba(20, 15, 12, 0.3);
 }
 
 .storefront-home__arrow--previous {
@@ -144,7 +160,6 @@
     right: clamp(0.6rem, 1.4vw, 1.4rem);
 }
 
-.storefront-home__arrow:hover,
 .storefront-home__carousel-controls button:hover {
     background: #4b4039;
 }
@@ -203,7 +218,7 @@
 
 .storefront-home__room {
     border: 1px solid var(--line);
-    border-radius: 0.65rem;
+    border-radius: var(--image-radius);
     overflow: hidden;
 }
 
@@ -222,6 +237,7 @@
 .storefront-home__room img,
 .storefront-home__product-link img {
     background: #ede6dd;
+    border-radius: var(--image-radius);
     display: block;
     object-fit: cover;
     width: 100%;
@@ -229,6 +245,7 @@
 
 .storefront-home__room img {
     aspect-ratio: 4 / 3;
+    border-radius: calc(var(--image-radius) - 1px);
 }
 
 .storefront-home__product-link img {

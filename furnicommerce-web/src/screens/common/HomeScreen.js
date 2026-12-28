@@ -1,4 +1,6 @@
 import React, { Component } from 'react';
+import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Carousel from 'react-bootstrap/Carousel';
 import { Link } from 'react-router-dom';
 import Navigation from '../../components/Navigation';
@@ -176,7 +178,7 @@ class HomeScreen extends Component {
                             onClick={() => this.moveBanner(-1)}
                             aria-label="Previous slide"
                         >
-                            <span aria-hidden="true">‹</span>
+                            <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
                         </button>
                         <button
                             className="storefront-home__arrow storefront-home__arrow--next"
@@ -184,7 +186,7 @@ class HomeScreen extends Component {
                             onClick={() => this.moveBanner(1)}
                             aria-label="Next slide"
                         >
-                            <span aria-hidden="true">›</span>
+                            <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
                         </button>
                         <div className="storefront-home__carousel-controls">
                             {banners.map((banner, index) => (
