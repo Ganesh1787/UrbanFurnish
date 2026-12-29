@@ -5,8 +5,18 @@ const socialLinks = [
 ];
 
 const appStores = [
-    { label: 'Google Play', icon: 'play', url: 'https://play.google.com/store/apps' },
-    { label: 'App Store', icon: 'apple', url: 'https://www.apple.com/app-store/' },
+    {
+        label: 'Google Play',
+        badge: 'https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png',
+        style: 'google',
+        url: 'https://play.google.com/store/apps',
+    },
+    {
+        label: 'App Store',
+        badge: 'https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg',
+        style: 'apple',
+        url: 'https://www.apple.com/app-store/',
+    },
 ];
 
 export default function Footer() {
@@ -45,14 +55,13 @@ export default function Footer() {
                         </div>
                     </nav>
 
-                    <div>
+                    <div className="footer__downloads">
                         <h2>App downloads</h2>
                         <ul className="footer__stores">
-                            {appStores.map(({ label, icon, url }) => (
+                            {appStores.map(({ label, badge, style, url }) => (
                                 <li key={label}>
-                                    <a href={url} target="_blank" rel="noopener noreferrer">
-                                        <i className={`fa fa-${icon}`} aria-hidden="true" />
-                                        {label}
+                                    <a className={`footer__badge footer__badge--${style}`} href={url} target="_blank" rel="noopener noreferrer">
+                                        <img src={badge} alt={label} />
                                     </a>
                                 </li>
                             ))}

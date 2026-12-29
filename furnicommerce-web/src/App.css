@@ -182,13 +182,12 @@
 }
 
 .footer__stores {
-   display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-   max-width: 15rem;
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
 }
 
-.footer__social a,
-.footer__stores a {
+.footer__social a {
    display: inline-flex;
    align-items: center;
    justify-content: center;
@@ -197,29 +196,42 @@
    border-radius: 0.45rem;
    color: #f4f4f4;
    text-decoration: none;
-}
-
-.footer__social a {
    width: 2rem;
 }
 
-.footer__stores a {
-   display: flex;
-   justify-content: flex-start;
+.footer__badge {
+   position: relative;
+   display: block;
+   overflow: hidden;
+   border-radius: 0.4rem;
+}
+
+.footer__badge--apple {
+   width: 7.5rem;
+   aspect-ratio: 3 / 1;
+}
+
+.footer__badge--apple img {
+   display: block;
    width: 100%;
-   gap: 0.4rem;
-   padding-inline: 0.55rem;
-   font-size: 0.875rem;
-   font-weight: 600;
 }
 
-.footer__stores .fa {
-   flex: 0 0 1rem;
-   text-align: center;
+.footer__badge--google {
+   width: 8.4rem;
+   aspect-ratio: 564 / 168;
 }
 
-.footer__social a:hover,
-.footer__stores a:hover {
+.footer__badge--google img {
+   /* Center the Play badge artwork while clipping its transparent margins. */
+   position: absolute;
+   top: 50%;
+   left: 50%;
+   height: calc(100% * 250 / 168);
+   max-width: none;
+   transform: translate(-50%, -50%);
+}
+
+.footer__social a:hover {
    border-color: #aaa;
    background: #292929;
    color: #fff;
@@ -266,18 +278,12 @@
       min-height: 2.5rem;
    }
 
-   .footer__stores a {
-      padding-inline: 0.35rem;
-   }
 }
 
-@media (max-width: 22rem) {
-   .footer__main {
-      grid-template-columns: 1fr;
-   }
-
-   .footer__navigation {
-      grid-column: 1;
+@media (max-width: 32rem) {
+   .footer__navigation,
+   .footer__downloads {
+      grid-column: 1 / -1;
    }
 
    .footer__main h2 {
