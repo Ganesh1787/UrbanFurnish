@@ -8,6 +8,7 @@ import ProductDetailsScreen from './screens/customer/ProductDetailsScreen';
 import CartScreen from './screens/customer/CartScreen';
 import OrderAddressScreen from './screens/customer/OrderAddressScreen';
 import PaymentScreen from './screens/customer/PaymentScreen';
+import CreateAccountScreen from './screens/customer/CreateAccountScreen';
 import ApiCustomerService from './services/customer/ApiCustomerService';
 
 jest.mock('emailjs-com', () => ({ send: jest.fn().mockResolvedValue({}) }));
@@ -38,6 +39,7 @@ jest.mock('./services/customer/ApiCustomerService', () => ({
     addDetails: jest.fn(),
     addpaymentDetails: jest.fn(),
     addOrderIdtoOrderAddress: jest.fn(),
+    addUser: jest.fn(),
   },
 }));
 
@@ -313,6 +315,41 @@ function submitLogin() {
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'sample password ' } });
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 }
+
+function fillRegistration() {
+  render(
+    <MemoryRouter initialEntries={['/create-account']}>
+      <Route path="/create-account" component={CreateAccountScreen} />
+      <Route path="/login" component={LoginScreen} />
+    </MemoryRouter>
+  );
+  fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Store' } });
+  fireEvent.change(screen.getByLabelText('Last name'), { target: { value: 'Customer' } });
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'customer@example.org' } });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'example password' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+}
+
+test('registration uses the existing signup API and returns to sign-in with confirmation', async () => {
+  ApiCustomerService.addUser.mockResolvedValueOnce({});
+  fillRegistration();
+
+  expect(await screen.findByRole('status')).toHaveTextContent('Account created. You can now sign in.');
+  expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+  expect(ApiCustomerService.addUser).toHaveBeenCalledWith({
+    firstName: 'Store', lastName: 'Customer', email: 'customer@example.org',
+    password: 'example password', phone: '',
+  });
+});
+
+test('registration keeps the form open when the email is already registered', async () => {
+  ApiCustomerService.addUser.mockRejectedValueOnce({ response: { status: 409 } });
+  fillRegistration();
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('An account with this email already exists.');
+  expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled();
+  expect(screen.getByLabelText('Email')).toHaveValue('customer@example.org');
+});
 
 test('email and password sign-in routes to the account dashboard', async () => {
   ApiCustomerService.fetchUserByLoginrequest.mockResolvedValue({
