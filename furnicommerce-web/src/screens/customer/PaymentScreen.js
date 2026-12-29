@@ -1,208 +1,152 @@
-import React, { Component } from 'react'
-import ApiCustomerService from "../../services/customer/ApiCustomerService";
-import Navigation from "../../components/Navigation";
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { send } from 'emailjs-com';
+import Navigation from '../../components/Navigation';
+import ApiCustomerService from '../../services/customer/ApiCustomerService';
 
+const price = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
+const methods = [
+    { value: 'CREDIT', label: 'Credit card' },
+    { value: 'DEBIT', label: 'Debit card' },
+];
 
+function notifyCustomer(orderId) {
+    const storage = window.localStorage;
+    const email = storage.getItem('user_email');
+    if (!email) return;
 
-
-
-class PaymentScreen extends Component {
-
-    constructor(props) {
-        super(props)
-        this.state = {
-            paymentInfo: '',
-            message: ''
-        }
-        this.payment = this.payment.bind(this);
-        this.addOrder = this.addOrder.bind(this);
-        this.addOrderDetail = this.addOrderDetail.bind(this);
-        this.paymentDetails = this.paymentDetails.bind(this);
-        this.selectCredit = this.selectCredit.bind(this);
-        this.selectDebit = this.selectDebit.bind(this);
-        this.addOrderIdtoOrderAddress = this.addOrderIdtoOrderAddress.bind(this);
-    }
-
-    onChange = (e) =>
-        this.setState({ [e.target.name]: e.target.value });
-
-    addOrder() {
-        ApiCustomerService.addorders(window.localStorage.getItem("total_price"), window.localStorage.getItem("user_id"))
-            .then(res => {
-                JSON.stringify(window.localStorage.setItem("orderId", res.data.result))
-                this.addOrderDetail();
-            });
-
-    }
-
-    addOrderDetail() {
-        ApiCustomerService.addDetails(window.localStorage.getItem("user_id"), JSON.parse(window.localStorage.getItem("orderId")))
-            .then(res => {
-                JSON.stringify(window.localStorage.setItem("deliveryBoyId", res.data.result))
-                this.paymentDetails();
-            });
-
-    }
-
-    paymentDetails() {
-        this.state.payment = {
-            paymentType: this.state.paymentInfo,
-            deliveryBoyId: JSON.parse(window.localStorage.getItem("deliveryBoyId")),
-            orderId: JSON.parse(window.localStorage.getItem("orderId"))
-        };
-        ApiCustomerService.addpaymentDetails(this.state.payment);
-        this.addOrderIdtoOrderAddress();
-    }
-
-    addOrderIdtoOrderAddress() {
-        ApiCustomerService.addOrderIdtoOrderAddress(window.localStorage.getItem("address_id"), window.localStorage.getItem("orderId"))
-    }
-
-    onMail() {
-
-
-        let msg = 'Order Placed Sucessfully injoyyyyyyyyyyy..';
-
-        let tosend = {
-            from_name: 'customfurnitures',
-            to_name: localStorage.getItem('user_fname'),
-            message: msg,
-            reply_to: localStorage.getItem('user_email'),
-        }
-        send(
-            'service_f7zt5z9',
-            'template_5y6ewok',
-            tosend,
-            'ZjarA1k9HJHWgzCAm'
-        )
-            .then((response) => {
-                console.log('SUCCESS!', response.status, response.text);
-                alert('Mail Send Sucessfully!!')
-            })
-            .catch((err) => {
-                console.log('FAILED...', err);
-            });
-
-    }
-
-    payment() {
-        this.addOrder();
-
-        alert('Payment Done')
-        this.onMail();
-        alert('email Done')
-        window.localStorage.removeItem("cart_size");
-        window.localStorage.removeItem("deliveryBoyId");
-        window.localStorage.removeItem("orderId");
-
-        this.props.history.push('/home');
-    }
-
-    selectCredit() {
-        this.state.paymentInfo = "CREDIT";
-    }
-
-    selectDebit() {
-        this.state.paymentInfo = "DEBIT";
-    }
-
-    render() {
-        return (
-            <div>
-                <Navigation />
-                <div>
-                 <div className="containercheckout" >
-                    {/*<div>
-                        <div className="float-center">
-                            <h5>Total Price : {window.localStorage.getItem("total_price")}</h5>
-                            <br />
-                            <div className="position1">
-                                <div className="dropdown">
-                                    <a className="btn btn-dark dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
-                                        Payment Type
-                                    </a>
-                                    <ul className="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                                        <li><a className="dropdown-item" onClick={() => { this.selectCredit() }}>CREDIT</a></li>
-                                        <li><a className="dropdown-item" onClick={() => { this.selectDebit() }}>DEBIT</a></li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <br />
-
-                            <button className="btn4 btn-primary" style={{ width: '150px' }} onClick={() => this.payment()}>Payment</button>
-                        </div>
-                    </div> */}
-                    
-
-                    <div>
-                        <h4 class="mb-3">Payment for <h5 className="nameColor7">Total Price : {window.localStorage.getItem("total_price")}</h5></h4>
-
-                        <div class="my-3">
-                            <div class="form-check">
-                                <input id="credit" name="paymentMethod" type="radio" class="form-check-input" checked required onClick={() => { this.selectCredit() }}/>
-                                    <label class="form-check-label" for="credit" >Credit card</label>
-                            </div>
-                            <div class="form-check">
-                                <input id="debit" name="paymentMethod" type="radio" class="form-check-input" required onClick={() => { this.selectDebit() }}/>
-                                    <label class="form-check-label" for="debit" >Debit card</label>
-                            </div>
-                            <div class="form-check">
-                                <input id="paypal" name="paymentMethod" type="radio" class="form-check-input" required/>
-                                    <label class="form-check-label" for="paypal">PayPal</label>
-                            </div>
-                        </div>
-
-                        <div class="row gy-3">
-                            <div class="col-md-6">
-                                <label for="cc-name" class="form-label">Name on card</label>
-                                <input type="text" class="form-control" id="cc-name" placeholder="" required/>
-                                    <small class="text-muted">Full name as displayed on card</small>
-                                    <div class="invalid-feedback">
-                                        Name on card is required
-                                    </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="cc-number" class="form-label">Credit card number</label>
-                                <input type="text" class="form-control" id="cc-number" placeholder="" required/>
-                                    <div class="invalid-feedback">
-                                        Credit card number is required
-                                    </div>
-                            </div>
-
-                            <div class="col-md-3">
-                                <label for="cc-expiration" class="form-label">Expiration</label>
-                                <input type="text" class="form-control" id="cc-expiration" placeholder="" required/>
-                                    <div class="invalid-feedback">
-                                        Expiration date required
-                                    </div>
-                            </div>
-
-                            <div class="col-md-3">
-                                <label for="cc-cvv" class="form-label">CVV</label>
-                                <input type="text" class="form-control" id="cc-cvv" placeholder="" required/>
-                                    <div class="invalid-feedback">
-                                        Security code required
-                                    </div>
-                            </div>
-                        </div>
-
-                        <hr class="my-4"/>
-
-                            <button class="w-100 btn btn-primary btn-lg" type="submit" onClick={() => this.payment()}>Continue to Payment</button>
-                        
-                    </div>
-                </div>
-             </div>
-             </div>
-
-
-                    
-
-
-                    );
-    }
+    const message = {
+        from_name: 'UrbanFurnish',
+        to_name: storage.getItem('user_fname'),
+        message: 'Your UrbanFurnish order #' + orderId + ' has been placed.',
+        reply_to: email,
+    };
+    send('service_f7zt5z9', 'template_5y6ewok', message, 'ZjarA1k9HJHWgzCAm').catch(() => {});
 }
 
-export default PaymentScreen
+export default function PaymentScreen() {
+    const storage = window.localStorage;
+    const attempts = window.sessionStorage;
+    const userId = Number(storage.getItem('user_id'));
+    const addressId = Number(storage.getItem('address_id'));
+    const total = Number(storage.getItem('total_price'));
+    const attemptKey = 'urbanfurnish.checkout.' + userId + '.' + addressId;
+    const [method, setMethod] = useState('CREDIT');
+    const [submitting, setSubmitting] = useState(false);
+    const [orderId, setOrderId] = useState(null);
+    const [attempt, setAttempt] = useState(() => attempts.getItem(attemptKey));
+    const [error, setError] = useState('');
+    const ready = storage.getItem('status') === 'true'
+        && Number.isSafeInteger(userId) && userId > 0
+        && Number.isSafeInteger(addressId) && addressId > 0
+        && Number.isFinite(total) && total > 0;
+
+    async function placeOrder(event) {
+        event.preventDefault();
+        if (!ready || submitting || attempt || attempts.getItem(attemptKey)) return;
+
+        setSubmitting(true);
+        setError('');
+        try {
+            attempts.setItem(attemptKey, 'pending');
+            setAttempt('pending');
+
+            const { data: order } = await ApiCustomerService.addorders(total, userId);
+            if (order.status === 'INTERNAL_SERVER_ERROR') {
+                attempts.removeItem(attemptKey);
+                setAttempt(null);
+                setError('Could not create your order. Please try again.');
+                return;
+            }
+            if (order.status !== 'OK' || !Number.isSafeInteger(order.result) || order.result <= 0) {
+                throw new Error('Order creation was not confirmed.');
+            }
+
+            const id = order.result;
+            attempts.setItem(attemptKey, String(id));
+            setAttempt(String(id));
+
+            const { data: details } = await ApiCustomerService.addDetails(userId, id);
+            if (details.status !== 'OK' || !Number.isSafeInteger(details.result) || details.result <= 0) {
+                throw new Error('Order items were not confirmed.');
+            }
+            const { data: payment } = await ApiCustomerService.addpaymentDetails({
+                paymentType: method,
+                deliveryBoyId: details.result,
+                orderId: id,
+            });
+            if (payment.status !== 'OK') throw new Error('Payment method was not recorded.');
+
+            const { data: address } = await ApiCustomerService.addOrderIdtoOrderAddress(addressId, id);
+            if (address.status !== 'OK') throw new Error('Delivery address was not linked.');
+
+            storage.setItem('cart_size', '0');
+            storage.removeItem('total_price');
+            storage.removeItem('address_id');
+            storage.setItem('addressStatus', false);
+            attempts.removeItem(attemptKey);
+            setAttempt(null);
+            setOrderId(id);
+            notifyCustomer(id);
+        } catch {
+            setError('Could not confirm all checkout steps.');
+        } finally {
+            setSubmitting(false);
+        }
+    }
+
+    return (
+        <>
+            <Navigation />
+            <main className="flow-page flow-page--checkout">
+                <Link className="flow-back" to="/cart">← Back to cart</Link>
+                <ol className="flow-steps" aria-label="Checkout progress">
+                    <li>Delivery</li>
+                    <li aria-current="step">Payment</li>
+                </ol>
+                <section className="flow-card" aria-labelledby="payment-heading">
+                    <h1 id="payment-heading">{orderId ? 'Order placed' : 'Payment'}</h1>
+
+                    {orderId ? (
+                        <>
+                            <p className="flow-message" role="status">Order #{orderId} was placed.</p>
+                            <Link className="flow-primary" to="/myaccount/orderhistory">View order history</Link>
+                        </>
+                    ) : !ready ? (
+                        <p className="flow-message" role="status">Open your cart to review your delivery address and order total.</p>
+                    ) : (
+                        <form className="flow-form" onSubmit={placeOrder} aria-busy={submitting}>
+                            <div className="flow-total"><span>Order total</span><strong>{price.format(total)}</strong></div>
+                            <fieldset className="flow-options" disabled={submitting || Boolean(attempt)}>
+                                <legend>Payment method</legend>
+                                {methods.map(({ value, label }) => (
+                                    <label key={value}>
+                                        <input
+                                            type="radio"
+                                            name="paymentMethod"
+                                            value={value}
+                                            checked={method === value}
+                                            onChange={() => setMethod(value)}
+                                        />
+                                        {label}
+                                    </label>
+                                ))}
+                            </fieldset>
+                            <p className="flow-hint">Demo checkout. Your payment method is recorded without a charge.</p>
+                            {error && <p className="flow-message" role="alert">{error}</p>}
+                            {attempt && !submitting && (
+                                <p className="flow-message" role="status">
+                                    {attempt === 'pending' ? 'An order may already exist.' : 'Order reference #' + attempt + '.'}{' '}
+                                    <Link to="/myaccount/orderhistory">Check order history</Link> before trying checkout again.
+                                </p>
+                            )}
+                            <button className="flow-primary" type="submit" disabled={submitting || Boolean(attempt)}>
+                                {submitting ? 'Placing order…' : 'Place order'}
+                            </button>
+                        </form>
+                    )}
+                </section>
+            </main>
+        </>
+    );
+}

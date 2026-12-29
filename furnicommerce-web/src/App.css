@@ -1117,6 +1117,209 @@
    }
 }
 
+.flow-page {
+   --flow-ink: #181818;
+   --flow-muted: #5c5c5c;
+   --flow-line: #dedede;
+   padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4.5rem);
+   background: #f5f5f5;
+   color: var(--flow-ink);
+}
+
+.flow-page--checkout > * {
+   max-width: 42rem;
+   margin-inline: auto;
+}
+
+.flow-back {
+   display: block;
+   margin-bottom: 0.8rem;
+   color: var(--flow-muted);
+   font-size: 0.9rem;
+   font-weight: 600;
+   text-decoration: none;
+}
+
+.flow-back:hover {
+   color: var(--flow-ink);
+}
+
+.flow-steps {
+   display: flex;
+   gap: 0.65rem;
+   margin-bottom: 0.9rem;
+   padding: 0;
+   list-style: none;
+}
+
+.flow-steps li {
+   padding: 0.3rem 0.65rem;
+   border: 1px solid var(--flow-line);
+   border-radius: 0.45rem;
+   background: #fff;
+   color: var(--flow-muted);
+   font-size: 0.85rem;
+}
+
+.flow-steps [aria-current='step'] {
+   border-color: var(--flow-ink);
+   background: var(--flow-ink);
+   color: #fff;
+}
+
+.flow-card {
+   padding: clamp(1.25rem, 4vw, 2.25rem);
+   border: 1px solid var(--flow-line);
+   border-radius: 0.875rem;
+   background: #fff;
+}
+
+.flow-card h1 {
+   margin: 0 0 1rem;
+   font-family: Georgia, 'Times New Roman', serif;
+   font-size: clamp(2rem, 4vw, 3rem);
+   font-weight: 400;
+   letter-spacing: -0.045em;
+   line-height: 1.05;
+}
+
+.flow-form,
+.flow-fields,
+.flow-field,
+.flow-options {
+   display: grid;
+   gap: 0.85rem;
+   min-width: 0;
+}
+
+.flow-fields {
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.flow-field {
+   gap: 0.35rem;
+   font-size: 0.9rem;
+   font-weight: 600;
+}
+
+.flow-field small,
+.flow-hint {
+   color: var(--flow-muted);
+   font-weight: 400;
+}
+
+.flow-field input {
+   min-width: 0;
+   width: 100%;
+   min-height: 2.75rem;
+   padding: 0.55rem 0.7rem;
+   border: 1px solid var(--flow-line);
+   border-radius: 0.55rem;
+   background: #fff;
+   color: var(--flow-ink);
+   font: inherit;
+   font-weight: 400;
+}
+
+.flow-primary {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   min-height: 2.75rem;
+   padding: 0.5rem 0.9rem;
+   border: 1px solid var(--flow-ink);
+   border-radius: 0.55rem;
+   background: var(--flow-ink);
+   color: #fff;
+   font: inherit;
+   font-weight: 600;
+   text-decoration: none;
+}
+
+.flow-primary:hover:not(:disabled) {
+   background: #373737;
+   color: #fff;
+}
+
+.flow-primary:disabled {
+   opacity: 0.55;
+}
+
+.flow-page :is(a, button, input):focus-visible {
+   outline: 2px solid #555;
+   outline-offset: 2px;
+}
+
+.flow-message {
+   margin: 0;
+   padding: 0.65rem 0.8rem;
+   border: 1px solid var(--flow-line);
+   border-radius: 0.5rem;
+   background: #f5f5f5;
+   font-size: 0.9rem;
+}
+
+.flow-message a {
+   color: inherit;
+   text-underline-offset: 0.15em;
+}
+
+.flow-card > .flow-message + .flow-primary {
+   margin-top: 0.85rem;
+}
+
+.flow-hint {
+   margin: 0;
+   font-size: 0.85rem;
+}
+
+.flow-total {
+   display: flex;
+   align-items: baseline;
+   justify-content: space-between;
+   gap: 0.75rem;
+   padding: 0.85rem;
+   border: 1px solid var(--flow-line);
+   border-radius: 0.55rem;
+   background: #f5f5f5;
+}
+
+.flow-total strong {
+   font-size: clamp(1.2rem, 3vw, 1.55rem);
+}
+
+.flow-options {
+   gap: 0.45rem;
+   margin: 0;
+   padding: 0;
+   border: 0;
+}
+
+.flow-options legend {
+   margin-bottom: 0.35rem;
+   font-size: 0.95rem;
+   font-weight: 600;
+}
+
+.flow-options label {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   padding: 0.6rem 0.75rem;
+   border: 1px solid var(--flow-line);
+   border-radius: 0.55rem;
+}
+
+.flow-options input {
+   accent-color: var(--flow-ink);
+}
+
+@media (max-width: 34rem) {
+   .flow-fields {
+      grid-template-columns: 1fr;
+   }
+}
+
  .nameColor2{
    color: #FFFFFF;
 }

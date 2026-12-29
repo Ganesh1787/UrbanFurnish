@@ -6,8 +6,11 @@ import ShowSupplierList from './screens/admin/ShowSupplierList';
 import ProductCategoryScreen from './screens/customer/ProductCategoryScreen';
 import ProductDetailsScreen from './screens/customer/ProductDetailsScreen';
 import CartScreen from './screens/customer/CartScreen';
+import OrderAddressScreen from './screens/customer/OrderAddressScreen';
+import PaymentScreen from './screens/customer/PaymentScreen';
 import ApiCustomerService from './services/customer/ApiCustomerService';
 
+jest.mock('emailjs-com', () => ({ send: jest.fn().mockResolvedValue({}) }));
 jest.mock('./components/Navigation', () => ({
   __esModule: true,
   ...jest.requireActual('./components/Navigation'),
@@ -30,6 +33,11 @@ jest.mock('./services/customer/ApiCustomerService', () => ({
     getTAmtUserId: jest.fn(),
     getSAmtByUserId: jest.fn(),
     deleteCartByUserId: jest.fn(),
+    addOrderAddress: jest.fn(),
+    addorders: jest.fn(),
+    addDetails: jest.fn(),
+    addpaymentDetails: jest.fn(),
+    addOrderIdtoOrderAddress: jest.fn(),
   },
 }));
 
@@ -39,6 +47,78 @@ const cartItem = { ...catalogProduct, id: 51, productId: 7, qty: 2 };
 function cartResponse(result) {
   return { data: { status: 'OK', result } };
 }
+
+test('checkout saves a delivery address through the existing API before returning to the cart', async () => {
+  localStorage.setItem('user_id', '42');
+  localStorage.setItem('status', 'true');
+  ApiCustomerService.addOrderAddress
+    .mockResolvedValueOnce({ data: { status: 'INTERNAL_SERVER_ERROR', result: null } })
+    .mockResolvedValueOnce(cartResponse(15));
+  render(
+    <MemoryRouter initialEntries={['/orderaddress']}>
+      <Route path="/orderaddress" component={OrderAddressScreen} />
+      <Route path="/cart"><p>Cart review</p></Route>
+    </MemoryRouter>
+  );
+  fireEvent.change(screen.getByLabelText('Flat or house number'), { target: { value: '12' } });
+  fireEvent.change(screen.getByLabelText('Area'), { target: { value: 'Kothrud' } });
+  fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Pune' } });
+  fireEvent.change(screen.getByLabelText('State'), { target: { value: 'Maharashtra' } });
+  fireEvent.change(screen.getByLabelText('PIN code'), { target: { value: '411038' } });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save delivery address' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not save your delivery address.');
+  expect(localStorage.getItem('address_id')).toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save delivery address' }));
+  expect(await screen.findByText('Cart review')).toBeInTheDocument();
+  expect(ApiCustomerService.addOrderAddress).toHaveBeenCalledWith({
+    userId: 42, flatNo: 12, societyName: '', area: 'Kothrud', city: 'Pune', state: 'Maharashtra', pinCode: '411038',
+  });
+  expect(localStorage.getItem('address_id')).toBe('15');
+  expect(localStorage.getItem('addressStatus')).toBe('true');
+});
+
+function renderPayment() {
+  localStorage.setItem('user_id', '42');
+  localStorage.setItem('status', 'true');
+  localStorage.setItem('address_id', '15');
+  localStorage.setItem('total_price', '7500');
+  localStorage.setItem('cart_size', '1');
+  render(<MemoryRouter><PaymentScreen /></MemoryRouter>);
+}
+
+test('checkout confirms an order after the existing order, payment, and address requests succeed', async () => {
+  ApiCustomerService.addorders.mockResolvedValue(cartResponse(40));
+  ApiCustomerService.addDetails.mockResolvedValue(cartResponse(5));
+  ApiCustomerService.addpaymentDetails.mockResolvedValue(cartResponse('Payment Done'));
+  ApiCustomerService.addOrderIdtoOrderAddress.mockResolvedValue(cartResponse('Done'));
+  renderPayment();
+  fireEvent.click(screen.getByRole('radio', { name: 'Debit card' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Place order' }));
+
+  expect(await screen.findByRole('heading', { name: 'Order placed' })).toBeInTheDocument();
+  expect(ApiCustomerService.addorders).toHaveBeenCalledWith(7500, 42);
+  expect(ApiCustomerService.addDetails).toHaveBeenCalledWith(42, 40);
+  expect(ApiCustomerService.addpaymentDetails).toHaveBeenCalledWith({ paymentType: 'DEBIT', deliveryBoyId: 5, orderId: 40 });
+  expect(ApiCustomerService.addOrderIdtoOrderAddress).toHaveBeenCalledWith(15, 40);
+  expect(localStorage.getItem('cart_size')).toBe('0');
+});
+
+test('a partially completed checkout displays the order reference and blocks a duplicate submission', async () => {
+  ApiCustomerService.addorders.mockResolvedValue(cartResponse(40));
+  ApiCustomerService.addDetails.mockRejectedValueOnce(new Error());
+  renderPayment();
+  const button = screen.getByRole('button', { name: 'Place order' });
+  fireEvent.click(button);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not confirm all checkout steps.');
+  expect(screen.getByText(/Order reference #40/)).toBeInTheDocument();
+  expect(button).toBeDisabled();
+  fireEvent.click(button);
+  expect(ApiCustomerService.addorders).toHaveBeenCalledTimes(1);
+  expect(ApiCustomerService.addpaymentDetails).not.toHaveBeenCalled();
+});
 
 function renderCart(addressId) {
   localStorage.setItem('user_id', '42');
@@ -218,6 +298,7 @@ test('the shared storefront cart increments its count only on API success', asyn
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
   jest.clearAllMocks();
 });
 
