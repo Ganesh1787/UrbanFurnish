@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
 import Navigation from '../../components/Navigation';
-import PageHistory from '../../components/PageHistory';
 import ApiCustomerService, { forgetUser, homeForRole, rememberUser } from '../../services/customer/ApiCustomerService';
 import './LoginScreen.css';
 
@@ -51,7 +50,6 @@ export default function LoginScreen() {
     <>
       <Navigation />
       <main className="flow-page account-page">
-          <PageHistory />
         <div className="account-shell">
           <section className="flow-card account-panel" aria-labelledby="sign-in-heading">
             <h1 id="sign-in-heading">Sign in</h1>

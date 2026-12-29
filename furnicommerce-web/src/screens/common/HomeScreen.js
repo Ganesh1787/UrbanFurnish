@@ -5,7 +5,6 @@ import Carousel from 'react-bootstrap/Carousel';
 import { Link } from 'react-router-dom';
 import AddToCartButton from '../../components/AddToCartButton';
 import Navigation, { rememberCategory, storefrontRooms } from '../../components/Navigation';
-import PageHistory from '../../components/PageHistory';
 import ProductImage from '../../components/ProductImage';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 import './HomeScreen.css';
@@ -133,7 +132,6 @@ class HomeScreen extends Component {
             <div className="HomeScreen">
                 <Navigation categories={categories} categoryError={categoryError} />
                 <main className="storefront-home">
-                    <PageHistory />
                     <h1 className="visually-hidden">UrbanFurnish</h1>
                     <section
                         className="storefront-home__hero"

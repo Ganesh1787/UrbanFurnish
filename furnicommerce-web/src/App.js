@@ -1,6 +1,6 @@
 import './App.css';
-import { useEffect, useState } from 'react';
-import {BrowserRouter as Router, Redirect, Route, Switch} from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {BrowserRouter as Router, Redirect, Route, Switch, useHistory, useLocation} from 'react-router-dom'
 import HomeScreen from './screens/common/HomeScreen';
 import CreateAccountScreen from './screens/customer/CreateAccountScreen';
 import LoginScreen from './screens/common/LoginScreen';
@@ -48,11 +48,26 @@ import AddAddressScreen from './screens/admin/AddAdressScreen';
 import SupplierAddress from './screens/admin/SupplierAddressScreen';
 import ShowProductsBySupplierScreen from './screens/admin/ShowProductsBySupplierScreen'
 import Footer from "./components/Footer";
-import { PageHistoryProvider } from './components/PageHistory';
 import ApiCustomerService, { forgetUser, rememberUser } from './services/customer/ApiCustomerService';
   import AddProductScreen1 from '../src/screens/supplier/AddProductScreen1';
 
  
+
+function ScrollOnPageChange() {
+  const history = useHistory();
+  const location = useLocation();
+  const previousPath = useRef(location.pathname);
+
+  useLayoutEffect(() => {
+    const changedPage = previousPath.current !== location.pathname;
+    previousPath.current = location.pathname;
+    if (changedPage && history.action !== 'POP' && !location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [history, location]);
+
+  return null;
+}
 
 /**
  * Main application component that defines client-side routes.
@@ -88,7 +103,7 @@ function App() {
     <div className="content-wrap">
 
     <Router>
-      <PageHistoryProvider>
+      <ScrollOnPageChange />
       <div>
         <Switch>
           {/* Redirect root to /home */}
@@ -141,7 +156,6 @@ function App() {
           <Route path="/supplier/showproductsbysupplier/:id" component={ShowProductsBySupplierScreen}/>
         </Switch>
       </div>
-      </PageHistoryProvider>
     </Router>
     </div>
     <Footer />

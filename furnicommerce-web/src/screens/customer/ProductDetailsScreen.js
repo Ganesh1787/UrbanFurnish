@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import AddToCartButton from '../../components/AddToCartButton';
 import Navigation from '../../components/Navigation';
-import PageHistory from '../../components/PageHistory';
 import ProductImage from '../../components/ProductImage';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 
@@ -72,7 +71,6 @@ export default class ProductDetailsScreen extends Component {
             <>
                 <Navigation />
                 <main className="product-detail">
-                    <PageHistory />
                     <Link className="product-detail__back" to="/product-category">
                         <span aria-hidden="true">←</span> Back to catalog
                     </Link>
