@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Link } from 'react-router-dom';
 import CatalogProductCard from '../../components/CatalogProductCard';
 import Navigation, { rememberCategory, storefrontRooms } from '../../components/Navigation';
+import PageHistory from '../../components/PageHistory';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 
 const sorts = {
@@ -126,6 +127,7 @@ export default class ProductCategoryScreen extends Component {
             <>
                 <Navigation categories={categories} categoryError={categoryError} />
                 <main className="catalog">
+                    <PageHistory />
                     {categories?.length > 0 && (
                         <nav className="catalog__rooms" aria-label="Furniture categories">
                             <ul>

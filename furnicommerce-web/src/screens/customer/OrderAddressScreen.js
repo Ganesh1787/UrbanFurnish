@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useHistory } from 'react-router-dom';
 import Navigation from '../../components/Navigation';
+import PageHistory from '../../components/PageHistory';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 
 const fields = [
@@ -58,6 +59,7 @@ export default function OrderAddressScreen() {
         <>
             <Navigation />
             <main className="flow-page flow-page--checkout">
+                <PageHistory />
                 <Link className="flow-back" to="/cart">← Back to cart</Link>
                 <ol className="flow-steps" aria-label="Checkout progress">
                     <li aria-current="step">Delivery</li>

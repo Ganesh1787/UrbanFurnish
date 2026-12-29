@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { send } from 'emailjs-com';
 import Navigation from '../../components/Navigation';
+import PageHistory from '../../components/PageHistory';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 
 const price = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
@@ -99,6 +100,7 @@ export default function PaymentScreen() {
         <>
             <Navigation />
             <main className="flow-page flow-page--checkout">
+                <PageHistory />
                 <Link className="flow-back" to="/cart">← Back to cart</Link>
                 <ol className="flow-steps" aria-label="Checkout progress">
                     <li>Delivery</li>

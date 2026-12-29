@@ -165,6 +165,12 @@ a.admin-metric:hover .admin-metric__label { text-decoration: underline; text-und
 .workspace-page--admin-analytics .workspace-links a { align-items: center; min-height: 38px; padding: 2px; border: 0; background: none; color: var(--dashboard-ink); font-size: .925rem; font-weight: 700; }
 .workspace-page--admin-analytics .workspace-links a:hover { color: var(--dashboard-accent); text-decoration: underline; }
 
+@media (prefers-reduced-motion: no-preference) {
+    a.admin-metric, .admin-periods button {
+        transition: background-color 140ms ease-out, color 140ms ease-out;
+    }
+}
+
 @media (max-width: 850px) {
     .workspace-page--admin-analytics { width: calc(100% - 36px); }
     .admin-metric { flex-basis: 27%; }

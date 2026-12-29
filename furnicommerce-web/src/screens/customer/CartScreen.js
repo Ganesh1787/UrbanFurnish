@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import Navigation from '../../components/Navigation';
+import PageHistory from '../../components/PageHistory';
 import ProductImage from '../../components/ProductImage';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 
@@ -136,6 +137,7 @@ export default class CartScreen extends Component {
             <>
                 <Navigation />
                 <main className="shopping-cart">
+                    <PageHistory />
                     <header className="shopping-cart__heading">
                         <h1>Your cart</h1>
                         {status === 'ready' && cart.length > 0 && <Link to="/home">Continue shopping</Link>}

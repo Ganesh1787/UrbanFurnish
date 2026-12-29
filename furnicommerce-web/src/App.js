@@ -48,6 +48,7 @@ import AddAddressScreen from './screens/admin/AddAdressScreen';
 import SupplierAddress from './screens/admin/SupplierAddressScreen';
 import ShowProductsBySupplierScreen from './screens/admin/ShowProductsBySupplierScreen'
 import Footer from "./components/Footer";
+import { PageHistoryProvider } from './components/PageHistory';
 import ApiCustomerService, { forgetUser, rememberUser } from './services/customer/ApiCustomerService';
   import AddProductScreen1 from '../src/screens/supplier/AddProductScreen1';
 
@@ -87,6 +88,7 @@ function App() {
     <div className="content-wrap">
 
     <Router>
+      <PageHistoryProvider>
       <div>
         <Switch>
           {/* Redirect root to /home */}
@@ -139,6 +141,7 @@ function App() {
           <Route path="/supplier/showproductsbysupplier/:id" component={ShowProductsBySupplierScreen}/>
         </Switch>
       </div>
+      </PageHistoryProvider>
     </Router>
     </div>
     <Footer />
