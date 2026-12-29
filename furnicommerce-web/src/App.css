@@ -92,6 +92,7 @@
     flex: 1;
  }
 .footer {
+   --footer-column-gap: clamp(1rem, 2.5vw, 2.5rem);
    background: #111;
    color: #fff;
    border-top: 1px solid #282828;
@@ -106,11 +107,12 @@
 .footer__main,
 .footer__navigation {
    display: grid;
-   gap: clamp(1rem, 2.5vw, 2.5rem);
+   align-items: start;
+   gap: var(--footer-column-gap);
 }
 
 .footer__main {
-   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr) minmax(0, 1fr);
+   grid-template-columns: repeat(4, minmax(0, 1fr));
    padding-block: clamp(0.9rem, 1.7vw, 1.55rem);
 }
 
@@ -131,6 +133,7 @@
 }
 
 .footer__navigation {
+   grid-column: span 2;
    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -139,6 +142,7 @@
    color: #fff;
    font-size: 1rem;
    font-weight: 600;
+   line-height: 1.25;
 }
 
 .footer__navigation ul {
@@ -165,16 +169,22 @@
 
 .footer__social,
 .footer__stores {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 0.45rem;
+   gap: 0.5rem;
    margin: 0;
    padding: 0;
    list-style: none;
 }
 
 .footer__social {
+   display: flex;
+   flex-wrap: wrap;
    margin-top: 0.55rem;
+}
+
+.footer__stores {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+   max-width: 15rem;
 }
 
 .footer__social a,
@@ -194,10 +204,18 @@
 }
 
 .footer__stores a {
+   display: flex;
+   justify-content: flex-start;
+   width: 100%;
    gap: 0.4rem;
-   padding-inline: 0.65rem;
+   padding-inline: 0.55rem;
    font-size: 0.875rem;
    font-weight: 600;
+}
+
+.footer__stores .fa {
+   flex: 0 0 1rem;
+   text-align: center;
 }
 
 .footer__social a:hover,
@@ -222,7 +240,7 @@
 
 @media (max-width: 64rem) {
    .footer__main {
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
    }
 
    .footer__identity {
@@ -240,16 +258,16 @@
 }
 
 @media (max-width: 40rem) {
-   .footer__navigation {
-      gap: 0.75rem;
+   .footer {
+      --footer-column-gap: 0.75rem;
    }
 
-   .footer__stores {
-      flex-direction: column;
+   .footer__main h2 {
+      min-height: 2.5rem;
    }
 
    .footer__stores a {
-      width: 100%;
+      padding-inline: 0.35rem;
    }
 }
 
@@ -258,8 +276,12 @@
       grid-template-columns: 1fr;
    }
 
-   .footer__stores {
-      flex-direction: row;
+   .footer__navigation {
+      grid-column: 1;
+   }
+
+   .footer__main h2 {
+      min-height: auto;
    }
 }
 
