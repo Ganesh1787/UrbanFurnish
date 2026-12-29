@@ -1,106 +1,86 @@
-import {Link} from 'react-router-dom'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer";
-import ApiCustomerService from "../../services/customer/ApiCustomerService";
-import React, { Component } from 'react'
-import Header from "../../components/Header"
+import React, { useState } from 'react';
+import { Link, useHistory } from 'react-router-dom';
+import Navigation from '../../components/Navigation';
+import ApiCustomerService from '../../services/customer/ApiCustomerService';
 
-class OrderAddressScreen extends Component {
+const fields = [
+    { name: 'flatNo', label: 'Flat or house number', inputMode: 'numeric', pattern: '[0-9]+', maxLength: 10 },
+    { name: 'societyName', label: 'Building or society', autoComplete: 'address-line1', maxLength: 20, optional: true },
+    { name: 'area', label: 'Area', autoComplete: 'address-line2', maxLength: 20 },
+    { name: 'city', label: 'City', autoComplete: 'address-level2', maxLength: 20 },
+    { name: 'state', label: 'State', autoComplete: 'address-level1', maxLength: 20 },
+    { name: 'pinCode', label: 'PIN code', autoComplete: 'postal-code', inputMode: 'numeric', pattern: '[0-9]{6}', maxLength: 6 },
+];
 
-  constructor(props) {
-    super(props)
-    this.state ={
-      id:'',
-      flatNo : '',
-      societyName: '',
-      area: '',
-      city: '',
-      pinCode: '',
-      state: '',
-      message: ''
-  }
-    this.addAddress = this.addAddress.bind(this);
-}
+export default function OrderAddressScreen() {
+    const history = useHistory();
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
 
-componentDidMount() {
-  this.state.id = window.localStorage.getItem("user_id");
-}
+    async function saveAddress(event) {
+        event.preventDefault();
+        if (saving) return;
 
-onChange = (e) =>
-        this.setState({ [e.target.name]: e.target.value });
-    addAddress = (e) => {
-      e.preventDefault();
-      let addr = {userId: this.state.id, flatNo: this.state.flatNo, societyName: this.state.societyName, area: this.state.area, city: this.state.city, pinCode: this.state.pinCode, state: this.state.state};
-      ApiCustomerService.addOrderAddress(addr)
-          .then(res => {
-              let id = res.data.result;
-              window.localStorage.setItem("address_id", id);
-              alert("Address added successfully")
-              this.props.history.push('/cart');
-          });
-  }
+        const storage = window.localStorage;
+        if (storage.getItem('status') !== 'true') {
+            history.replace('/login');
+            return;
+        }
 
-  render(){
+        const form = new FormData(event.currentTarget);
+        const address = Object.fromEntries(fields.map(({ name }) => [name, form.get(name).trim()]));
+        if (fields.some(({ name, optional }) => !optional && !address[name]) || Number(address.flatNo) > 2147483647) {
+            setError('Check the house number and complete the required address fields.');
+            return;
+        }
+
+        setError('');
+        setSaving(true);
+        try {
+            const { data } = await ApiCustomerService.addOrderAddress({
+                ...address,
+                flatNo: Number(address.flatNo),
+                userId: Number(storage.getItem('user_id')),
+            });
+            if (data.status !== 'OK' || !Number.isSafeInteger(data.result) || data.result <= 0) {
+                throw new Error('Delivery address was not confirmed');
+            }
+            storage.setItem('address_id', data.result);
+            storage.setItem('addressStatus', true);
+            history.replace('/cart');
+        } catch {
+            setError('Could not save your delivery address. Please try again.');
+            setSaving(false);
+        }
+    }
+
     return (
-      <div>
-        <Navigation/>
-        <div className="main">
-      <Header title="Add Address" />
-      <br/>
-      <div className="form">
-      <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Flat No</label>
-          <div className="col-sm-8">
-              <input type="text" className="form-control" name="flatNo" value={this.state.flatNo} onChange={this.onChange}/>
-          </div>
-       </div>
-
-       <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Society Name </label>
-          <div className="col-sm-8">
-              <input type="text" className="form-control" name="societyName" value={this.state.societyName} onChange={this.onChange}/>
-          </div>
-       </div>
-
-       <div class="row mb-3">
-          <label className="col-sm-4 col-form-label">Area</label>
-          <div className="col-sm-8">
-              <input type="text" className="form-control" name="area" value={this.state.area} onChange={this.onChange}/>
-          </div>
-       </div>
-
-       <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">City</label>
-          <div className="col-sm-8">
-              <input type="text" className="form-control" name="city" value={this.state.city} onChange={this.onChange}/>
-          </div>
-       </div>
-
-       <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">pincode</label>
-          <div className="col-sm-8">
-              <input type="text" className="form-control" name="pinCode" value={this.state.pinCode} onChange={this.onChange}/>
-          </div>
-       </div>
-
-       <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">state</label>
-          <div className="col-sm-8">
-              <input type="text" className="form-control" name="state" value={this.state.state} onChange={this.onChange}/>
-          </div>
-       </div>
-        <div className="mb-3">
-          <button className="btn4 btn-success float-end" onClick={this.addAddress}>
-            Add Address
-          </button>
-          <br></br>
-
-        </div>
-      </div>
-    </div>
-      </div>
-  )
-  }
-    
+        <>
+            <Navigation />
+            <main className="flow-page flow-page--checkout">
+                <Link className="flow-back" to="/cart">← Back to cart</Link>
+                <ol className="flow-steps" aria-label="Checkout progress">
+                    <li aria-current="step">Delivery</li>
+                    <li>Payment</li>
+                </ol>
+                <section className="flow-card" aria-labelledby="delivery-heading">
+                    <h1 id="delivery-heading">Delivery address</h1>
+                    <form className="flow-form" onSubmit={saveAddress} aria-busy={saving}>
+                        <div className="flow-fields">
+                            {fields.map(({ name, label, optional, ...attributes }) => (
+                                <label className="flow-field" key={name}>
+                                    <span>{label} {optional && <small>(optional)</small>}</span>
+                                    <input name={name} required={!optional} {...attributes} />
+                                </label>
+                            ))}
+                        </div>
+                        {error && <p className="flow-message" role="alert">{error}</p>}
+                        <button className="flow-primary" type="submit" disabled={saving}>
+                            {saving ? 'Saving…' : 'Save delivery address'}
+                        </button>
+                    </form>
+                </section>
+            </main>
+        </>
+    );
 }
-export default OrderAddressScreen

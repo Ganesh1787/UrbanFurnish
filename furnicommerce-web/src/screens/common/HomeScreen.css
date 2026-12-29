@@ -175,12 +175,6 @@
     background: #fff;
 }
 
-.storefront-home__carousel-controls .storefront-home__rotation {
-    padding-inline: 0.6rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-}
-
 .storefront-home__section {
     margin-top: clamp(2rem, 3.5vw, 4rem);
     scroll-margin-top: 5rem;
@@ -305,6 +299,10 @@
 
 .storefront-home__product-link img {
     aspect-ratio: 5 / 4;
+}
+
+.storefront-home__product-link img[hidden] {
+    visibility: hidden;
 }
 
 .storefront-home__room-name {
@@ -490,10 +488,10 @@
 }
 
 .storefront-home__purchase {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.4rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.35rem 0.5rem;
     padding-top: 0.75rem;
 }
 
@@ -519,7 +517,8 @@
 }
 
 .storefront-home__savings {
-    margin: 0.35rem 0 0;
+    grid-column: 1 / -1;
+    margin: 0;
     color: #245741;
     font-size: 0.87rem;
     font-weight: 600;

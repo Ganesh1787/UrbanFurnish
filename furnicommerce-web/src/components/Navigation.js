@@ -2,9 +2,26 @@ import React, { Component } from 'react';
 import Dropdown from 'react-bootstrap/Dropdown';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBars, faSearch, faShoppingCart, faUser } from '@fortawesome/free-solid-svg-icons';
+import {
+    faBars, faBed, faChair, faChild, faCouch, faPaintBrush,
+    faSearch, faShoppingCart, faUser, faUtensils,
+} from '@fortawesome/free-solid-svg-icons';
 import ApiCustomerService from '../services/customer/ApiCustomerService';
 import './Navigation.css';
+
+export const storefrontRooms = {
+    home: { label: 'Living room', image: 'urbanfurnish-living-room.jpg', banner: 'urbanfurnish-living-room.jpg', icon: faCouch, position: 0 },
+    bedroom: { label: 'Bedroom', image: 'Bedroom.jpg', banner: 'urbanfurnish-bedroom.jpg', icon: faBed, position: 1 },
+    'kitchen&dining': { label: 'Kitchen & dining', image: 'Kitchen&Dining.jpg', banner: 'urbanfurnish-dining-room.jpg', icon: faUtensils, position: 2 },
+    kidsroom: { label: 'Kids’ room', image: 'KidsRoom.jpg', icon: faChild, position: 3 },
+    office: { label: 'Office', image: 'Office.jpg', icon: faChair, position: 4 },
+    homeart: { label: 'Home decor', image: 'HomeArt.jpg', icon: faPaintBrush, position: 5 },
+};
+
+export function rememberCategory(category) {
+    window.localStorage.setItem('category_id', category.id);
+    window.localStorage.setItem('category_name', category.categoryName);
+}
 
 const homePaths = {
     ADMIN: '/adminhome',
@@ -45,7 +62,7 @@ class Navigation extends Component {
 
     componentDidMount() {
         this.mounted = true;
-        if (!homePaths[window.localStorage.getItem('user_role')]) {
+        if (this.props.categories === undefined && !homePaths[window.localStorage.getItem('user_role')]) {
             this.reloadCategoryList();
         }
     }
@@ -74,13 +91,9 @@ class Navigation extends Component {
         window.localStorage.setItem('searchProductName', searchProduct);
     };
 
-    selectCategory(category) {
-        window.localStorage.setItem('category_id', category.id);
-        window.localStorage.setItem('category_name', category.categoryName);
-    }
-
     render() {
-        const { categories, categoryError, searchProduct } = this.state;
+        const { categories = this.state.categories, categoryError = this.state.categoryError } = this.props;
+        const { searchProduct } = this.state;
         const storage = window.localStorage;
         const role = storage.getItem('user_role');
         const signedIn = storage.getItem('status') === 'true';
@@ -104,7 +117,7 @@ class Navigation extends Component {
                                         <Dropdown.Item
                                             key={category.id}
                                             href="/product-category"
-                                            onClick={() => this.selectCategory(category)}
+                                            onClick={() => rememberCategory(category)}
                                         >
                                             {category.categoryName}
                                         </Dropdown.Item>

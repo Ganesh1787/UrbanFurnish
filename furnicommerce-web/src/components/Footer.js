@@ -1,83 +1,76 @@
-import { Component } from 'react';
-import {Link} from 'react-router-dom';
+const socialLinks = [
+    { label: 'Instagram', icon: 'instagram', url: 'https://www.instagram.com/' },
+    { label: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com/' },
+    { label: 'YouTube', icon: 'youtube-play', url: 'https://www.youtube.com/' },
+];
 
-/**
- * Footer component
- *
- * Renders site footer links and contact info.
- * - Uses `window.localStorage` when category selection is used elsewhere.
- * - No props required for basic display (history is available if used).
- */
-export default class Footer extends Component {
-    constructor(props) {
-        super(props)
-        // bind selector to use `this` inside method calls
-        this.selectcategory = this.selectcategory.bind(this);
-    }
+const appStores = [
+    {
+        label: 'Google Play',
+        badge: 'https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png',
+        style: 'google',
+        url: 'https://play.google.com/store/apps',
+    },
+    {
+        label: 'App Store',
+        badge: 'https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg',
+        style: 'apple',
+        url: 'https://www.apple.com/app-store/',
+    },
+];
 
-    /**
-     * Save selected category to localStorage and navigate to product category page.
-     * @param {number|string} id - Category id
-     * @param {string} name - Category name
-     */
-    selectcategory(id, name) {
-        window.localStorage.setItem("category_id", id);
-        window.localStorage.setItem("category_name", name);
-        this.props.history.push('/product-category');
-    }
-
-    render(){
-        return (
-        <div className="footer">
-            <div>
-                <table width="90%" style={{marginLeft: "16px"}}>
-                    <tbody>
-                        <tr>
-                            <td>
-                                <a href="/aboutus" className="nav-link">
-                                    <h6 className="nameColor">About Us</h6>
-                                </a>
-                                <a href="/contactus" className="nav-link">
-                                    <h6 className="nameColor">Contact Us</h6>
-                                </a>
-                                <a href="/termsnconditions" className="nav-link">
-                                    <h6 className="nameColor">Terms & Conditions</h6>
-                                </a>
-                                <a href="/privacypolicy" className="nav-link">
-                                    <h6 className="nameColor">Privacy Policy</h6>
-                                </a>
-                                <a href="/faqs" className="nav-link">
-                                    <h6 className="nameColor">FAQs</h6>
-                                </a>
-                            </td>
-                            <td className="float-end">
-                                <div className="nameColor">
-                                    <h2>Contact Us</h2> WhatsApp us :{' '}
-                                    <span style={{ display: 'inline-block', marginBottom: '1rem' }}>
-                                        <a>9890777062</a>
-                                    </span>
-                                    <br />
-                                    <h3>Download App</h3>
-                                    <a style={{ marginRight: "16px" }}>
-                                        <img
-                                            src="https://www.jiomart.com/images/cms/wysiwyg/app-icons/play_store.png"
-                                            alt="Download GreenMart App for Android from Play Store"
-                                        />
+export default function Footer() {
+    return (
+        <footer className="footer">
+            <div className="footer__content">
+                <div className="footer__main">
+                    <div className="footer__identity">
+                        <a className="footer__brand" href="/home">UrbanFurnish</a>
+                        <ul className="footer__social" aria-label="Social media">
+                            {socialLinks.map(({ label, icon, url }) => (
+                                <li key={label}>
+                                    <a href={url} aria-label={label} target="_blank" rel="noopener noreferrer">
+                                        <i className={`fa fa-${icon}`} aria-hidden="true" />
                                     </a>
-                                    <a>
-                                        <img src="https://www.jiomart.com/images/cms/wysiwyg/app-icons/ios_store.png"
-                                            alt="Download GreenMart App for iOs from App Store" />
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <nav className="footer__navigation" aria-label="Footer">
+                        <div>
+                            <h2>Customer support</h2>
+                            <ul>
+                                <li><a href="/contactus">Contact us</a></li>
+                                <li><a href="/faqs">FAQs</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h2>Company</h2>
+                            <ul>
+                                <li><a href="/aboutus">About us</a></li>
+                                <li><a href="/termsnconditions">Terms &amp; conditions</a></li>
+                                <li><a href="/privacypolicy">Privacy policy</a></li>
+                            </ul>
+                        </div>
+                    </nav>
+
+                    <div className="footer__downloads">
+                        <h2>App downloads</h2>
+                        <ul className="footer__stores">
+                            {appStores.map(({ label, badge, style, url }) => (
+                                <li key={label}>
+                                    <a className={`footer__badge footer__badge--${style}`} href={url} target="_blank" rel="noopener noreferrer">
+                                        <img src={badge} alt={label} />
                                     </a>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div className="copyright">
-                    <div>Reserved copyright</div>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 </div>
+
+                <p className="footer__copyright">© {new Date().getFullYear()} UrbanFurnish</p>
             </div>
-        </div>
-        )
-    }
+        </footer>
+    );
 }

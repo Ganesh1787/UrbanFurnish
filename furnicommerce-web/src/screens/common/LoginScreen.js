@@ -14,6 +14,7 @@ export default function LoginScreen() {
 
   async function signIn(event) {
     event.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError('');
 
@@ -25,7 +26,9 @@ export default function LoginScreen() {
 
       if (user.role === 'CUSTOMER') {
         const count = await ApiCustomerService.getCartByUserId(user.id, { timeout: 2500 })
-          .then(({ data }) => Array.isArray(data.result) ? data.result.length : 0)
+          .then(({ data }) => Array.isArray(data.result)
+            ? data.result.reduce((count, item) => count + Number(item.qty), 0)
+            : 0)
           .catch(() => 0);
         if (window.localStorage.getItem('user_id') === String(user.id)) {
           window.localStorage.setItem('cart_size', count);
@@ -46,35 +49,30 @@ export default function LoginScreen() {
   return (
     <>
       <Navigation />
-      <main className="login-page">
-        <div className="login-card">
-          <div className="login-card-left">
-            <div className="brand">Furnicommerce</div>
-            <h2>Welcome back</h2>
-            <p className="muted">Sign in to manage your orders and continue shopping.</p>
-          </div>
-          <div className="login-card-right">
-            <div className="card-content">
-              {state?.notice && <p className="alert alert-success" role="status">{state.notice}</p>}
-              {error && <p className="alert alert-danger" role="alert">{error}</p>}
-              <form className="login-form" onSubmit={signIn}>
-                <div className="input-group">
-                  <label htmlFor="login-email">Email</label>
-                  <input id="login-email" name="email" type="email" autoComplete="username"
-                    className="input" value={email} onChange={event => setEmail(event.target.value)} required />
-                </div>
-                <div className="input-group">
-                  <label htmlFor="login-password">Password</label>
-                  <input id="login-password" name="password" type="password" autoComplete="current-password"
-                    className="input" value={password} onChange={event => setPassword(event.target.value)} required />
-                </div>
-                <button type="submit" className="btn-submit" disabled={loading}>
-                  {loading ? 'Signing in…' : 'Sign in'}
-                </button>
-                <div className="create">New user? <Link to="/create-account">Create account</Link></div>
-              </form>
-            </div>
-          </div>
+      <main className="flow-page account-page">
+        <div className="account-shell">
+          <section className="flow-card account-panel" aria-labelledby="sign-in-heading">
+            <h1 id="sign-in-heading">Sign in</h1>
+            <form className="flow-form" onSubmit={signIn} aria-busy={loading}>
+              {state?.notice && <p className="flow-message" role="status">{state.notice}</p>}
+              {error && <p className="flow-message" role="alert">{error}</p>}
+              <label className="flow-field">
+                Email
+                <input name="email" type="email" autoComplete="username"
+                  value={email} onChange={event => setEmail(event.target.value)} required />
+              </label>
+              <label className="flow-field">
+                Password
+                <input name="password" type="password" autoComplete="current-password"
+                  value={password} onChange={event => setPassword(event.target.value)} required />
+              </label>
+              <button type="submit" className="flow-primary" disabled={loading}>
+                {loading ? 'Signing in…' : 'Sign in'}
+              </button>
+            </form>
+            <p className="account-switch">New to UrbanFurnish? <Link to="/create-account">Create an account</Link></p>
+          </section>
+          <div className="account-photo"><img src="/images/urbanfurnish-living-room.jpg" alt="" /></div>
         </div>
       </main>
     </>

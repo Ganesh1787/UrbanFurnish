@@ -1,114 +1,85 @@
-import "../../App.css"
-import Header from "../../components/Header"
-import {Link} from 'react-router-dom'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer";
-import ApiCustomerService from "../../services/customer/ApiCustomerService";
-import React, { Component } from 'react'
- 
-class CreateAccountScreen extends Component {
+import React, { useState } from 'react';
+import { Link, useHistory } from 'react-router-dom';
+import Navigation from '../../components/Navigation';
+import ApiCustomerService from '../../services/customer/ApiCustomerService';
+import '../common/LoginScreen.css';
 
-  constructor(props) {
-    super(props)
-    this.state ={
-      firstName: '',
-      lastName: '',
-      email: '',
-      password: '',
-      phone: '',
-      message: ''
-  }
-    this.registerUser = this.registerUser.bind(this);
-}
-onChange = (e) =>
-        this.setState({ [e.target.name]: e.target.value });
+export default function CreateAccountScreen() {
+    const history = useHistory();
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
 
+    async function registerUser(event) {
+        event.preventDefault();
+        if (saving) return;
 
+        const form = new FormData(event.currentTarget);
+        const user = {
+            firstName: form.get('firstName').trim(),
+            lastName: form.get('lastName').trim(),
+            email: form.get('email').trim(),
+            password: form.get('password'),
+            phone: form.get('phone').trim(),
+        };
 
-    registerUser = (e) => {
-      e.preventDefault();
-      
-      const regex = /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
-      let user = {firstName: this.state.firstName, lastName: this.state.lastName, email: this.state.email, password: this.state.password, phone: this.state.phone};
-      if(!this.state.email || regex.test(this.state.email) === false){
-        this.setState({
-            error: "Email is not valid"
-        }); return false;
-     
+        setSaving(true);
+        setError('');
+        try {
+            await ApiCustomerService.addUser(user);
+            history.push('/login', { notice: 'Account created. You can now sign in.' });
+        } catch (err) {
+            const status = err.response?.status;
+            setError(status === 409
+                ? 'An account with this email already exists.'
+                : status === 400
+                    ? 'Check your details and use a password of at least 8 characters.'
+                    : 'Could not create your account. Please try again.');
+            setSaving(false);
         }
-      ApiCustomerService.addUser(user)
-          .then(() => {
-            this.props.history.push('/login', { notice: 'Account created. You can now sign in.' });
-          })
-          .catch(error => {
-            const status = error.response?.status;
-            this.setState({ error: status === 409
-              ? 'An account with this email already exists.'
-              : (status === 400 ? 'Check your details and use a password of at least 8 characters.' : 'Could not create your account.') });
-          });
-  }
+    }
 
-  render(){
     return (
-      <div>
-        <Navigation/>
-        <div className="main">
-      <Header title="Create Account" />
-      <div className="form">
-      <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">First Name</label>
-          <div className="col-sm-8">
-              <input type="text" className="form-control" name="firstName" value={this.state.firstName} onChange={this.onChange}/>
-          </div>
-       </div>
-
-       <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Last Name</label>
-          <div className="col-sm-8">
-              <input type="text" className="form-control" name="lastName" value={this.state.lastName} onChange={this.onChange}/>
-          </div>
-       </div>
-
-       <div class="row mb-3">
-          <label className="col-sm-4 col-form-label">Email</label>
-          <div className="col-sm-8">
-              <input type="email" className="form-control" name="email" value={this.state.email} onChange={this.onChange}/>
-              <span className="text-danger">{this.state.error}</span>
-          </div>
-       </div>
-
-       <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Password</label>
-          <div className="col-sm-8">
-              <input type="password" className="form-control" name="password" autoComplete="new-password" minLength={8} maxLength={72} value={this.state.password} onChange={this.onChange}/>
-          </div>
-       </div>
-
-       <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Phone</label>
-          <div className="col-sm-8">
-              <input type="text" className="form-control" name="phone" value={this.state.phone} onChange={this.onChange}/>
-          </div>
-       </div>
-        <div className="mb-3">
-        <div className="float-start"><br></br>
-            Existing User? <Link to="/login">Login here</Link>
-          </div>
-          <button className="btn-hover color-9 float-end" onClick={this.registerUser}>
-            Register
-          </button>
-          <br></br>
-
-        </div>
-      </div>
-    </div>
-      </div>
-  )
-  }
-    
+        <>
+            <Navigation />
+            <main className="flow-page account-page">
+                <div className="account-shell">
+                    <section className="flow-card account-panel" aria-labelledby="signup-heading">
+                        <h1 id="signup-heading">Create an account</h1>
+                        <form className="flow-form" onSubmit={registerUser} aria-busy={saving}>
+                            {error && <p className="flow-message" role="alert">{error}</p>}
+                            <div className="flow-fields">
+                                <label className="flow-field">
+                                    First name
+                                    <input name="firstName" autoComplete="given-name" maxLength={20} required />
+                                </label>
+                                <label className="flow-field">
+                                    Last name
+                                    <input name="lastName" autoComplete="family-name" maxLength={20} required />
+                                </label>
+                            </div>
+                            <label className="flow-field">
+                                Email
+                                <input name="email" type="email" autoComplete="email" maxLength={254} required />
+                            </label>
+                            <label className="flow-field">
+                                Password
+                                <input name="password" type="password" autoComplete="new-password"
+                                    minLength={8} maxLength={72} aria-describedby="signup-password-hint" required />
+                            </label>
+                            <p id="signup-password-hint" className="flow-hint">Use at least 8 characters.</p>
+                            <label className="flow-field">
+                                <span>Phone <small>(optional)</small></span>
+                                <input name="phone" type="tel" autoComplete="tel" maxLength={20} />
+                            </label>
+                            <button className="flow-primary" type="submit" disabled={saving}>
+                                {saving ? 'Creating account…' : 'Create account'}
+                            </button>
+                        </form>
+                        <p className="account-switch">Already have an account? <Link to="/login">Sign in</Link></p>
+                    </section>
+                    <div className="account-photo"><img src="/images/urbanfurnish-living-room.jpg" alt="" /></div>
+                </div>
+            </main>
+        </>
+    );
 }
-export default CreateAccountScreen
-
-
-
-
