@@ -616,6 +616,220 @@
    }
 }
 
+.product-detail {
+   --detail-ink: #181818;
+   --detail-muted: #5e5e5e;
+   --detail-line: #dedede;
+   max-width: 96rem;
+   margin-inline: auto;
+   padding: 0.4rem clamp(1rem, 4vw, 4rem) clamp(2.5rem, 5vw, 4.5rem);
+   color: var(--detail-ink);
+}
+
+.product-detail__back {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.45rem;
+   margin-bottom: 1rem;
+   color: var(--detail-muted);
+   font-size: 0.9rem;
+   font-weight: 600;
+   text-decoration: none;
+}
+
+.product-detail__back:hover {
+   color: var(--detail-ink);
+}
+
+.product-detail__layout {
+   display: grid;
+   grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+   align-items: start;
+   gap: clamp(1.25rem, 3.5vw, 3.25rem);
+}
+
+.product-detail__photo {
+   position: sticky;
+   top: 1rem;
+   display: grid;
+   place-items: center;
+   overflow: hidden;
+   aspect-ratio: 4 / 3;
+   max-height: 75vh;
+   border: 1px solid var(--detail-line);
+   border-radius: 0.875rem;
+   background: #f5f5f5;
+}
+
+.product-detail__photo img:not([hidden]) {
+   position: absolute;
+   inset: 0;
+   width: 100%;
+   height: 100%;
+   object-fit: contain;
+}
+
+.product-detail__photo img:not([hidden]) + .product-detail__photo-fallback {
+   display: none;
+}
+
+.product-detail__photo-fallback {
+   margin: 0;
+   color: var(--detail-muted);
+}
+
+.product-detail__summary h1 {
+   margin: 0 0 1.2rem;
+   font-family: Georgia, 'Times New Roman', serif;
+   font-size: clamp(2rem, 3.5vw, 3.5rem);
+   font-weight: 400;
+   line-height: 1.05;
+   letter-spacing: -0.045em;
+   overflow-wrap: anywhere;
+}
+
+.product-detail__pricing,
+.product-detail__notice {
+   padding: clamp(0.9rem, 2vw, 1.35rem);
+   border: 1px solid var(--detail-line);
+   border-radius: 0.875rem;
+   background: #fafafa;
+}
+
+.product-detail__price {
+   display: flex;
+   align-items: baseline;
+   flex-wrap: wrap;
+   gap: 0.3rem 0.7rem;
+   margin: 0;
+}
+
+.product-detail__price strong {
+   font-size: clamp(1.65rem, 3vw, 2.35rem);
+   line-height: 1.12;
+}
+
+.product-detail__price del,
+.product-detail__stock,
+.product-detail__savings,
+.product-detail__feedback {
+   color: var(--detail-muted);
+   font-size: 0.9rem;
+}
+
+.product-detail__savings {
+   margin: 0.45rem 0 0;
+   font-weight: 600;
+}
+
+.product-detail__stock {
+   margin: 0.8rem 0;
+}
+
+.product-detail__actions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.55rem;
+}
+
+.product-detail__actions .add-to-cart-button,
+.product-detail__actions a,
+.product-detail__notice button {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   min-height: 2.75rem;
+   padding: 0.5rem 0.9rem;
+   border: 1px solid var(--detail-ink);
+   border-radius: 0.55rem;
+   font: inherit;
+   font-weight: 600;
+   text-decoration: none;
+}
+
+.product-detail__actions .add-to-cart-button {
+   flex: 1 0 auto;
+   width: auto;
+   background: var(--detail-ink);
+   color: #fff;
+}
+
+.product-detail__actions .add-to-cart-button:hover:not(:disabled) {
+   background: #393939;
+}
+
+.product-detail__actions a,
+.product-detail__notice button {
+   background: #fff;
+   color: var(--detail-ink);
+}
+
+.product-detail__actions a:hover,
+.product-detail__notice button:hover {
+   background: #f3f3f3;
+}
+
+.product-detail__feedback {
+   margin: 0;
+}
+
+.product-detail__feedback:not(:empty) {
+   margin-top: 0.6rem;
+}
+
+.product-detail__information {
+   margin-top: 1.35rem;
+   border-top: 1px solid var(--detail-line);
+}
+
+.product-detail__information details {
+   border-bottom: 1px solid var(--detail-line);
+}
+
+.product-detail__information summary {
+   padding: 0.85rem 0;
+   font-weight: 600;
+   cursor: pointer;
+}
+
+.product-detail__information p,
+.product-detail__information dl {
+   margin: 0 0 0.9rem;
+   color: var(--detail-muted);
+}
+
+.product-detail__information p {
+   white-space: pre-line;
+   overflow-wrap: anywhere;
+}
+
+.product-detail__information dl {
+   display: flex;
+   justify-content: space-between;
+   gap: 1rem;
+}
+
+.product-detail__information dd {
+   margin: 0;
+}
+
+.product-detail :is(a, button, summary):focus-visible {
+   outline: 2px solid #555;
+   outline-offset: 3px;
+}
+
+@media (max-width: 48rem) {
+   .product-detail__layout {
+      grid-template-columns: minmax(0, 1fr);
+   }
+
+   .product-detail__photo {
+      position: relative;
+      top: auto;
+      max-height: 32rem;
+   }
+}
+
  .nameColor2{
    color: #FFFFFF;
 }

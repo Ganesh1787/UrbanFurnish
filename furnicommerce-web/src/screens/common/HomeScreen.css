@@ -301,6 +301,10 @@
     aspect-ratio: 5 / 4;
 }
 
+.storefront-home__product-link img[hidden] {
+    visibility: hidden;
+}
+
 .storefront-home__room-name {
     position: absolute;
     z-index: 1;

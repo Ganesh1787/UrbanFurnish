@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Link } from 'react-router-dom';
 import AddToCartButton from '../../components/AddToCartButton';
 import Navigation, { rememberCategory, storefrontRooms } from '../../components/Navigation';
+import ProductImage from '../../components/ProductImage';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 
 const sorts = {
@@ -113,16 +114,7 @@ export default class ProductCategoryScreen extends Component {
                     onClick={() => window.localStorage.setItem('product_id', product.id)}
                 >
                     <div className="catalog__image">
-                        <img
-                            src={'/images/' + encodeURIComponent(product.productName) + '.jpg'}
-                            alt=""
-                            loading="lazy"
-                            onError={(event) => {
-                                const image = event.currentTarget;
-                                if (image.src.endsWith('.jpg')) image.src += '.webp';
-                                else image.hidden = true;
-                            }}
-                        />
+                        <ProductImage productName={product.productName} />
                     </div>
                     <h2>{product.productName}</h2>
                 </Link>

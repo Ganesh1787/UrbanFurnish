@@ -3,7 +3,7 @@ import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import './AddToCartButton.css';
 
-export default function AddToCartButton({ productName, onClick, disabled, isAdding }) {
+export default function AddToCartButton({ productName, onClick, disabled, isAdding, label = 'Add' }) {
     return (
         <button
             className="add-to-cart-button"
@@ -14,7 +14,7 @@ export default function AddToCartButton({ productName, onClick, disabled, isAddi
             aria-busy={isAdding}
         >
             {!isAdding && <FontAwesomeIcon icon={faPlus} aria-hidden="true" />}
-            {isAdding ? 'Adding…' : 'Add'}
+            {isAdding ? 'Adding…' : label}
         </button>
     );
 }

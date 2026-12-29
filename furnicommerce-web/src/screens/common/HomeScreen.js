@@ -5,6 +5,7 @@ import Carousel from 'react-bootstrap/Carousel';
 import { Link } from 'react-router-dom';
 import AddToCartButton from '../../components/AddToCartButton';
 import Navigation, { rememberCategory, storefrontRooms } from '../../components/Navigation';
+import ProductImage from '../../components/ProductImage';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 import './HomeScreen.css';
 
@@ -317,13 +318,7 @@ class HomeScreen extends Component {
                                                 to="/product-details"
                                                 onClick={() => window.localStorage.setItem('product_id', product.id)}
                                             >
-                                                <img
-                                                    src={imagePath(product.productName === 'Blue MDF Wooden Wall Decor Plates'
-                                                        ? product.productName + '.jpg.webp'
-                                                        : product.productName + '.jpg')}
-                                                    alt=""
-                                                    loading="lazy"
-                                                />
+                                                <ProductImage productName={product.productName} />
                                                 <h3>{product.productName}</h3>
                                             </Link>
                                             <div className="storefront-home__purchase">

@@ -4,6 +4,7 @@ import LoginScreen from './screens/common/LoginScreen';
 import EditProfileScreen from './screens/common/EditProfileScreen';
 import ShowSupplierList from './screens/admin/ShowSupplierList';
 import ProductCategoryScreen from './screens/customer/ProductCategoryScreen';
+import ProductDetailsScreen from './screens/customer/ProductDetailsScreen';
 import ApiCustomerService from './services/customer/ApiCustomerService';
 
 jest.mock('./components/Navigation', () => ({
@@ -21,12 +22,49 @@ jest.mock('./services/customer/ApiCustomerService', () => ({
     initializeStorefrontCart: jest.fn(),
     fetchAllCategory: jest.fn(),
     fetchProductsByCategoryId: jest.fn(),
+    fetchProductsById: jest.fn(),
     sortProductsByLowToHigh: jest.fn(),
     addProductToStorefrontCart: jest.fn(),
   },
 }));
 
 const catalogProduct = { id: 7, productName: 'Oak chair', finalPrice: 7500, price: 9000 };
+
+function renderProductDetails(qty) {
+  localStorage.setItem('product_id', '7');
+  ApiCustomerService.fetchProductsById.mockResolvedValue({
+    data: { result: { ...catalogProduct, description: 'Solid oak frame', rating: 4, qty } },
+  });
+  render(<MemoryRouter><ProductDetailsScreen /></MemoryRouter>);
+}
+
+test('product details shows the actual product and confirms the existing cart action in place', async () => {
+  ApiCustomerService.addProductToStorefrontCart.mockResolvedValueOnce(undefined);
+  renderProductDetails(4);
+
+  expect(await screen.findByRole('heading', { name: 'Oak chair' })).toBeInTheDocument();
+  expect(ApiCustomerService.fetchProductsById).toHaveBeenCalledWith(7);
+  expect(screen.getByRole('img', { name: 'Oak chair' })).toHaveAttribute('src', '/images/Oak%20chair.jpg');
+  expect(screen.getByText('Solid oak frame')).toBeInTheDocument();
+  expect(screen.getByText('4 in stock')).toBeInTheDocument();
+  expect(screen.getByText('Save ₹1,500')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Add Oak chair to cart' }));
+  expect(await screen.findByText('Added to cart.')).toBeInTheDocument();
+  expect(ApiCustomerService.addProductToStorefrontCart).toHaveBeenCalledWith(7);
+  expect(screen.getByRole('heading', { name: 'Oak chair' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'View cart' })).toHaveAttribute('href', '/cart');
+});
+
+test('product details disables Add when the product is out of stock', async () => {
+  renderProductDetails(0);
+
+  expect(await screen.findByText('Out of stock')).toBeInTheDocument();
+  const add = screen.getByRole('button', { name: 'Add Oak chair to cart' });
+  expect(add).toBeDisabled();
+  fireEvent.click(add);
+  expect(ApiCustomerService.addProductToStorefrontCart).not.toHaveBeenCalled();
+});
 
 function renderCategory() {
   localStorage.setItem('category_id', '2');
