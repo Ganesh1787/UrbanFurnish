@@ -36,13 +36,6 @@
 }
 
 
-.copyright {
-   color: #9F9FA5;
-   text-align: center;
-   margin-top: 20px;
-   font-size: smaller;
- }
-
  .nameColor{
     color: black;
  }
@@ -98,13 +91,97 @@
  .content-wrap{
     flex: 1;
  }
- .footer {
-   left: 0;
-   bottom: 0;
-   width: 100%;
-   color: white;
-   background: rgba(21,27,57,.08);
- }
+.footer {
+   background: #111;
+   color: #fff;
+   border-top: 1px solid #282828;
+}
+
+.footer__content {
+   max-width: 96rem;
+   margin-inline: auto;
+   padding-inline: clamp(1rem, 4vw, 3.5rem);
+}
+
+.footer__main,
+.footer__navigation {
+   display: grid;
+   gap: clamp(1.25rem, 4vw, 3rem);
+}
+
+.footer__main {
+   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+   padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+
+.footer__brand {
+   justify-self: start;
+   align-self: start;
+   color: #fff;
+   font-family: Georgia, 'Times New Roman', serif;
+   font-size: clamp(1.75rem, 3vw, 2.65rem);
+   font-weight: 500;
+   line-height: 1.1;
+   letter-spacing: -0.045em;
+   text-decoration: none;
+}
+
+.footer__brand:hover {
+   color: #fff;
+   text-decoration: none;
+}
+
+.footer__navigation {
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.footer__navigation h2 {
+   margin: 0 0 0.6rem;
+   color: #fff;
+   font-size: 1rem;
+   font-weight: 600;
+}
+
+.footer__navigation ul {
+   display: grid;
+   gap: 0.5rem;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.footer__navigation a {
+   display: inline-block;
+   padding-block: 0.15rem;
+   color: #d5d5d5;
+   font-size: 0.95rem;
+   text-decoration: none;
+}
+
+.footer__navigation a:hover {
+   color: #fff;
+   text-decoration: underline;
+   text-underline-offset: 0.2em;
+}
+
+.footer a:focus-visible {
+   outline: 2px solid #fff;
+   outline-offset: 3px;
+}
+
+.footer__copyright {
+   margin: 0;
+   padding-block: 1rem;
+   border-top: 1px solid #333;
+   color: #bfbfbf;
+   font-size: 0.85rem;
+}
+
+@media (max-width: 42rem) {
+   .footer__main {
+      grid-template-columns: 1fr;
+   }
+}
 
  .nameColor2{
    color: #FFFFFF;
