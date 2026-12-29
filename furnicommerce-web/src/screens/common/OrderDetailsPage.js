@@ -1,7 +1,6 @@
 import {Link} from 'react-router-dom'
 import React, { Component } from 'react'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer"; 
+import WorkspacePage, { WorkspaceTable } from '../../components/WorkspacePage';
 import ApiCustomerService from "../../services/customer/ApiCustomerService";
 
 class OrderDetailsPageScreen extends Component{
@@ -32,11 +31,8 @@ class OrderDetailsPageScreen extends Component{
 
     render() {
     return (
-       <div>
-           <Navigation/>
-            <div className="container">
-        <h2 className="text-center">Orders Details</h2>
-        <table className="table table-striped">
+       <WorkspacePage title="Order details">
+        <WorkspaceTable label="Order details">
             <thead>
                 <tr>
                     <th>Product Name</th>
@@ -57,11 +53,10 @@ class OrderDetailsPageScreen extends Component{
                     )
                 }
             </tbody>    
-            <td><button className="btn4 btn-success" onClick={() => this.backToOrderHistory()}>Back</button></td>                   
-        </table>
-        
-    </div>
-       </div>
+
+        </WorkspaceTable>
+        <div className="workspace-page__actions"><button className="btn4 btn-success" onClick={() => this.backToOrderHistory()}>Back</button></div>
+       </WorkspacePage>
     );
     }
 }

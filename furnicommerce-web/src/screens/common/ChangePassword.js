@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useHistory } from 'react-router-dom';
-import Navigation from '../../components/Navigation';
+import WorkspacePage from '../../components/WorkspacePage';
 import ApiCustomerService, { forgetUser } from '../../services/customer/ApiCustomerService';
 
 export default function ChangePasswordScreen() {
@@ -31,10 +31,7 @@ export default function ChangePasswordScreen() {
   }
 
   return (
-    <>
-      <Navigation />
-      <main className="container py-4">
-        <h1>Change password</h1>
+    <WorkspacePage title="Change password" layout="form">
         <form onSubmit={changePassword}>
           {error && <p className="alert alert-danger" role="alert">{error}</p>}
           <div className="form-group">
@@ -51,7 +48,6 @@ export default function ChangePasswordScreen() {
             {saving ? 'Saving…' : 'Change password'}
           </button>
         </form>
-      </main>
-    </>
+    </WorkspacePage>
   );
 }

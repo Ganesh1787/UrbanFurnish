@@ -1,13 +1,9 @@
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer"; 
+import WorkspacePage from '../../components/WorkspacePage';
 
 const AboutUsScreen = () => {
     return (
-        <div>
-            <Navigation/>
-            <div className="main1">
-            <h3>About Us : </h3>
-            <h4> We have a team of experts who are dedicated to provide you with the best furniture options. We are here to help you find the best furniture options for your home.</h4>
+        <WorkspacePage title="About us" layout="article">
+            <p> We have a team of experts who are dedicated to provide you with the best furniture options. We are here to help you find the best furniture options for your home.</p>
             <p>
             At "Custom Furniture", we take great pride in design and  hand-craftsmanship of our products. Our in-house designers create time honed designs. The expert craftsmen, some of them even from the fourth generations of furniture and sofa karigars, who have been working for the Royalty in Rajasthan, transform these designs into timeless products. Our designs blend contemporary sensibilities with traditions of excellence in craftsmanship and quality. Our products whether a Sofa, a Chair, a Coffee table or Soft furnishings are made in India to the most exacting standards and designed in styles, so that they bring exceptional beauty to your home. 
             </p>
@@ -19,8 +15,7 @@ const AboutUsScreen = () => {
 
             Whether it is comfort of shopping with us or the comfort provided by our products like sofas and chairs using high quality material like foams, fibers and down feathers, we have taken care of all your comfort needs in our products.
             </p>
-        </div>
-        </div>
+        </WorkspacePage>
     );
 }
 export default AboutUsScreen

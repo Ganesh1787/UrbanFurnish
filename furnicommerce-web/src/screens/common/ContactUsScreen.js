@@ -1,18 +1,22 @@
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer"; 
+import WorkspacePage from '../../components/WorkspacePage';
 
-const ContactUsScreen = () => {
+export default function ContactUsScreen() {
     return (
-        <div className="contact-us">
-            <Navigation/>
-            <div className="main btn4">
-                <h3 >Contact Us : </h3>
-                <h5>Contact No : +91 8788100187</h5>
-                <h5>Email : customfurniture@gmail.com</h5>
-                <h5>Address : Sagar Park,Custom Furniture,Pune</h5>
-           
-            </div> 
-        </div>    
+        <WorkspacePage title="Contact us" layout="article">
+            <dl className="workspace-contact">
+                <div>
+                    <dt>Phone</dt>
+                    <dd><a href="tel:+918788100187">+91 8788100187</a></dd>
+                </div>
+                <div>
+                    <dt>Email</dt>
+                    <dd><a href="mailto:customfurniture@gmail.com">customfurniture@gmail.com</a></dd>
+                </div>
+                <div>
+                    <dt>Address</dt>
+                    <dd>Sagar Park, Custom Furniture, Pune</dd>
+                </div>
+            </dl>
+        </WorkspacePage>
     );
 }
-export default ContactUsScreen

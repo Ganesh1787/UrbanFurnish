@@ -1,9 +1,7 @@
 import {Link} from 'react-router-dom'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer";
+import WorkspacePage from '../../components/WorkspacePage';
 import ApiCustomerService from "../../services/customer/ApiCustomerService";
 import React, { Component } from 'react'
-import Header from "../../components/Header"
 import ApiSupplierService from '../../services/supplier/ApiSupplierService';
 import {toast} from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -52,63 +50,58 @@ onChange = (e) =>
 
   render(){
     return (
-      <div>
-        <Navigation/>
-        <div className="main">
-      <Header title="Edit Address" />
-      <br/>
-      <div className="form">
+      <WorkspacePage title="Edit supplier address" layout="form">
+      <div className="workspace-form">
       <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Flat No</label>
+          <label htmlFor="workspace-flatNo" className="col-sm-4 col-form-label">Flat No</label>
           <div className="col-sm-8">
-              <input type="text" className="form-control" name="flatNo" value={this.state.flatNo} onChange={this.onChange}/>
+              <input id="workspace-flatNo" type="text" className="form-control" name="flatNo" value={this.state.flatNo} onChange={this.onChange}/>
           </div>
        </div>
 
        <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Society Name </label>
+          <label htmlFor="workspace-societyName" className="col-sm-4 col-form-label">Society Name </label>
           <div className="col-sm-8">
-              <input type="text" className="form-control" name="societyName" value={this.state.societyName} onChange={this.onChange}/>
-          </div>
-       </div>
-
-       <div class="row mb-3">
-          <label className="col-sm-4 col-form-label">Area</label>
-          <div className="col-sm-8">
-              <input type="text" className="form-control" name="area" value={this.state.area} onChange={this.onChange}/>
+              <input id="workspace-societyName" type="text" className="form-control" name="societyName" value={this.state.societyName} onChange={this.onChange}/>
           </div>
        </div>
 
        <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">City</label>
+          <label htmlFor="workspace-area" className="col-sm-4 col-form-label">Area</label>
           <div className="col-sm-8">
-              <input type="text" className="form-control" name="city" value={this.state.city} onChange={this.onChange}/>
+              <input id="workspace-area" type="text" className="form-control" name="area" value={this.state.area} onChange={this.onChange}/>
           </div>
        </div>
 
        <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">pincode</label>
+          <label htmlFor="workspace-city" className="col-sm-4 col-form-label">City</label>
           <div className="col-sm-8">
-              <input type="text" className="form-control" name="pinCode" value={this.state.pinCode} onChange={this.onChange}/>
+              <input id="workspace-city" type="text" className="form-control" name="city" value={this.state.city} onChange={this.onChange}/>
           </div>
        </div>
 
        <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">state</label>
+          <label htmlFor="workspace-pinCode" className="col-sm-4 col-form-label">pincode</label>
           <div className="col-sm-8">
-              <input type="text" className="form-control" name="state" value={this.state.state} onChange={this.onChange}/>
+              <input id="workspace-pinCode" type="text" className="form-control" name="pinCode" value={this.state.pinCode} onChange={this.onChange}/>
+          </div>
+       </div>
+
+       <div className="row mb-3">
+          <label htmlFor="workspace-state" className="col-sm-4 col-form-label">state</label>
+          <div className="col-sm-8">
+              <input id="workspace-state" type="text" className="form-control" name="state" value={this.state.state} onChange={this.onChange}/>
           </div>
        </div>
         <div className="mb-3">
-          <button className="btn4 btn-success float-end" onClick={this.addAddress}>
+          <button className="btn4 btn-success" onClick={this.addAddress}>
             Register Supplier
           </button>
           <br></br>
 
         </div>
       </div>
-    </div>
-      </div>
+      </WorkspacePage>
   )
   }
     

@@ -1,7 +1,6 @@
-import Navigation from "../../components/Navigation";
+import WorkspacePage from '../../components/WorkspacePage';
 import ApiCustomerService, { homeForRole } from "../../services/customer/ApiCustomerService";
 import React, { Component } from 'react'
-import Header from "../../components/Header"
 
 class EditProfileScreen extends Component {
 
@@ -63,12 +62,8 @@ onChange = (e) =>
 
   render(){
     return (
-      <div>
-        <Navigation/>
-        <div className="main">
-      <Header title="Edit Profile" />
-      <br/>
-      <form className="form" onSubmit={this.editUser}>
+      <WorkspacePage title="Edit profile" layout="form">
+      <form className="workspace-form" onSubmit={this.editUser}>
       {this.state.message && <p className="alert alert-danger" role="alert">{this.state.message}</p>}
       <div className="row mb-3">
           <label htmlFor="profile-first-name" className="col-sm-4 col-form-label">First Name</label>
@@ -98,15 +93,14 @@ onChange = (e) =>
           </div>
        </div>
         <div className="mb-3">
-          <button type="submit" className="btn4 btn-success float-end" disabled={this.state.saving}>
+          <button type="submit" className="btn4 btn-success" disabled={this.state.saving}>
             {this.state.saving ? 'Saving…' : 'Edit Profile'}
           </button>
           <br></br>
 
         </div>
       </form>
-    </div>
-      </div>
+      </WorkspacePage>
   )
   }
     

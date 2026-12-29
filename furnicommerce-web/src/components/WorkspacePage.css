@@ -1,0 +1,175 @@
+.workspace-page {
+    --workspace-line: #dfddd8;
+    --workspace-background: #f7f6f3;
+    --workspace-muted: #595854;
+    width: min(1240px, calc(100% - 48px));
+    min-width: 0;
+    margin: 0 auto;
+    padding: clamp(36px, 6vw, 84px) 0 clamp(58px, 8vw, 110px);
+    color: #181817;
+}
+
+.workspace-page--form { max-width: 780px; }
+.workspace-page--article { max-width: 860px; }
+
+.workspace-page__header {
+    padding-bottom: 22px;
+    margin-bottom: clamp(22px, 4vw, 42px);
+    border-bottom: 1px solid var(--workspace-line);
+}
+
+.workspace-page__header h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 5vw, 4.25rem);
+    font-weight: 650;
+    line-height: 1.04;
+    letter-spacing: -.05em;
+    overflow-wrap: anywhere;
+}
+
+.workspace-page__body { min-width: 0; }
+
+.workspace-page--form .workspace-page__body,
+.workspace-page--article .workspace-page__body {
+    padding: clamp(18px, 4.5vw, 48px);
+    border: 1px solid var(--workspace-line);
+    border-radius: 18px;
+    background: var(--workspace-background);
+}
+
+.workspace-page--article .workspace-page__body {
+    color: #333230;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.workspace-page--article h2 {
+    margin: 1.7em 0 .55em;
+    font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+    color: #181817;
+}
+
+.workspace-page--article .workspace-page__body > :first-child { margin-top: 0; }
+.workspace-page--article .workspace-page__body > :last-child { margin-bottom: 0; }
+.workspace-page--article a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+
+.workspace-page--form .row { margin-inline: -8px; }
+.workspace-page--form .row > * { padding-inline: 8px; }
+.workspace-page--form label { font-weight: 600; }
+
+.workspace-page--form .form-control {
+    min-height: 46px;
+    border: 1px solid #a7a49e;
+    border-radius: 8px;
+    color: #181817;
+    background: #fff;
+    box-shadow: none;
+}
+
+.workspace-page--form .form-control[readonly] {
+    border-color: var(--workspace-line);
+    background: #eeece8;
+}
+
+.workspace-page :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #181817;
+    outline-offset: 3px;
+}
+
+.workspace-page :is(.btn, .btn4) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid #181817;
+    border-radius: 7px;
+    background: #181817;
+    color: #fff;
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: 1.25;
+    text-decoration: none;
+    white-space: normal;
+}
+
+.workspace-page :is(.btn, .btn4):hover:not(:disabled) { background: #3d3c38; color: #fff; }
+.workspace-page :is(.btn, .btn4):disabled { opacity: .55; cursor: not-allowed; }
+.workspace-page .btn-danger { color: #8b2720; border-color: #be877e; background: #fff; }
+.workspace-page .btn-danger:hover:not(:disabled) { color: #7f1e16; background: #fff0ed; }
+.workspace-page .help-text { color: var(--workspace-muted); }
+
+.workspace-table {
+    width: 100%;
+    overflow-x: auto;
+    margin: 0 0 20px;
+    border: 1px solid var(--workspace-line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.workspace-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.workspace-table :is(th, td) { padding: 14px 16px; vertical-align: middle; text-align: start; }
+.workspace-table th { background: var(--workspace-background); color: #46443f; font-size: .8rem; font-weight: 700; }
+.workspace-table td { border-top: 1px solid var(--workspace-line); }
+.workspace-table tbody tr:hover { background: #fcfbf9; }
+.workspace-table td h5 { margin: 0; font-size: .9rem; }
+.workspace-table .nameColor1 { color: #53514c; }
+.workspace-table .btn { white-space: nowrap; }
+
+.workspace-page__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.workspace-page__notice { margin: 0 0 20px; padding: 18px; border-radius: 10px; background: var(--workspace-background); }
+.workspace-search-summary { margin: 0 0 20px; color: var(--workspace-muted); overflow-wrap: anywhere; }
+.workspace-dashboard-account { margin-top: 28px; }
+.workspace-contact { display: grid; gap: 18px; margin: 0; }
+.workspace-contact div + div { padding-top: 18px; border-top: 1px solid var(--workspace-line); }
+.workspace-contact dt { color: var(--workspace-muted); font-size: .85rem; }
+.workspace-contact dd { margin: 0; font-size: 1.05rem; }
+.workspace-page--article summary { cursor: pointer; font-weight: 650; }
+.workspace-order-status { display: inline-block; border: 1px solid var(--workspace-line); border-radius: 20px; padding: 4px 9px; font-size: .75rem; font-weight: 650; }
+.workspace-order-links { display: flex; gap: 14px; }
+.workspace-order-links a, .workspace-page__secondary { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.workspace-product-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.workspace-product-form__wide, .workspace-product-form > [role='alert'] { grid-column: 1 / -1; }
+.workspace-product-form label { margin: 0; }
+.workspace-product-form label .form-control { margin-top: 5px; }
+.workspace-product-form .workspace-page__actions { align-items: center; margin-top: 5px; }
+
+.workspace-links ul,
+.workspace-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+    margin: 0 0 28px;
+    padding: 0;
+    list-style: none;
+}
+
+.workspace-links a,
+.workspace-metrics > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    height: 100%;
+    padding: 18px 20px;
+    border: 1px solid var(--workspace-line);
+    border-radius: 12px;
+    color: inherit;
+    background: var(--workspace-background);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.workspace-links a:hover { color: inherit; background: #eeece8; }
+.workspace-metrics > div { flex-direction: column; }
+.workspace-metrics dt { color: var(--workspace-muted); font-size: .85rem; }
+.workspace-metrics dd { margin: 0; font-size: clamp(1.7rem, 4vw, 2.6rem); letter-spacing: -.04em; }
+.workspace-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 16px; }
+.workspace-charts section { min-width: 0; padding: 20px; border: 1px solid var(--workspace-line); border-radius: 14px; }
+.workspace-charts h2 { margin: 0 0 16px; font-size: 1.15rem; }
+
+@media (max-width: 580px) {
+    .workspace-page { width: calc(100% - 28px); }
+    .workspace-table :is(th, td) { padding: 12px; }
+    .workspace-product-form { grid-template-columns: 1fr; }
+}

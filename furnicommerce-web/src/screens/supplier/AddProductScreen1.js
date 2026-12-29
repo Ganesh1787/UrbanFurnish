@@ -1,171 +1,83 @@
-import "../../App.css"
-import Header from '../../components/Header'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer";
+import { useEffect, useState } from 'react';
+import { Link, useHistory } from 'react-router-dom';
+import WorkspacePage from '../../components/WorkspacePage';
+import ApiSupplierService from '../../services/supplier/ApiSupplierService';
 
-import ApiSupplierService from "../../services/supplier/ApiSupplierService";
-
-import { useEffect, useState } from 'react'
-import { Link, useHistory } from 'react-router-dom'
-
-
-
-
-const AddProductScreen1 = () => {
-    const [productName, setproductName] = useState(0)
-    const [description, setdescription] = useState('')
-    const [price, setprice] = useState('')
-    const [discount, setdiscount] = useState('')
-    const [qty, setqty] = useState('')
-    const [categoryName, setcategoryName] = useState('')
-    const [productImage, setproductImage] = useState(undefined)
-    const backToOrderHistory = () => { }
-
-
-    // get the history object
-    const history = useHistory()
-
-    // gets called when user selects an image
-    const onFileSelect = (event) => {
-        setproductImage(event.target.files[0])
-    }
+export default function AddProductScreen1() {
+    const history = useHistory();
+    const userId = window.localStorage.getItem('user_id');
+    const [categoryName, setCategoryName] = useState('');
+    const [categoryError, setCategoryError] = useState(false);
+    const [error, setError] = useState('');
+    const [saving, setSaving] = useState(false);
 
     useEffect(() => {
-        ApiSupplierService.fetchProductCategoryName(window.localStorage.getItem("user_id"))//Hard Coded Make Sure if the category id and supplier id is same
-        .then((res) => {
-            setcategoryName(res.data.result)
-        });
-    })
+        let active = true;
+        ApiSupplierService.fetchProductCategoryName(userId)
+            .then(({ data }) => {
+                if (!data.result) throw new Error('Missing supplier category');
+                if (active) setCategoryName(data.result);
+            })
+            .catch(() => { if (active) setCategoryError(true); });
+        return () => { active = false; };
+    }, [userId]);
 
-
-    const addProduct = () => {
-        console.log(categoryName)
-        console.log(productName)
-
-        if (productName === 0) {
-            alert("Please Enter Product Name")
-
-        } else if (description === '') {
-            alert("Please Enter Description")
-        } else if (price === '') {
-            alert("Please Enter Price")
-        } else if (discount === '') {
-            alert("Please Enter Discount")
-        } else if (qty === '') {
-            alert("Please Enter Quantity")
-        } else if (productImage === undefined) {
-            alert("Please Select Image")
-        } else {
-            const data = new FormData()
-            data.append('productName', productName)
-            data.append('description', description)
-            data.append('price', price)
-            data.append('discount', discount)
-            data.append('qty', qty)
-            data.append('productImage', productImage)
-            data.append('categoryName', categoryName)
-
-            console.log(data)
-            // axios.post(url+`/addProductBySupplier`, data)
-            // .then(res => {
-            //     alert("Product Added successfully")
-            //     history.push('/supplierhome')
-            // })
-            // .catch(err => {
-            //     console.log(err)
-            // })
-
-
-            ApiSupplierService.addProductBySupplier(categoryName, data)
-                .then(res => {
-                   
-                    alert("Product Added successfully")
-                    console.log(res)
-                    history.push('/supplierhome');
-                });
+    async function addProduct(event) {
+        event.preventDefault();
+        if (saving || !categoryName) return;
+        const form = new FormData(event.currentTarget);
+        setSaving(true);
+        setError('');
+        try {
+            const { data } = await ApiSupplierService.addProductBySupplier(categoryName, form);
+            if (data.status !== 'OK') throw new Error('Product upload failed');
+            history.push('/supplierhome', { notice: 'Product added successfully.' });
+        } catch {
+            setError('Could not add the product. Check the details and try again.');
+            setSaving(false);
         }
     }
 
-
     return (
-        <div>
-            <Navigation />
-            <div className="main">
-                <Header title="Add Product" />
-                <div className="form">
-                    <div class="row mb-3">
-                        <label class="col-sm-2 col-form-label">Product Name</label>
-                        <div class="col-sm-10">
-                            <input type="text" required autoComplete="off" class="form-control" name="productName" onChange={(e) => { setproductName(e.target.value) }} />
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <label class="col-sm-2 col-form-label">Product Description</label>
-                        <div class="col-sm-10">
-                            <input type="text" class="form-control" name="description" onChange={(e) => { setdescription(e.target.value) }} />
-                        </div>
-
-                    </div>
-                    <div class="row mb-3">
-                        <label class="col-sm-2 col-form-label">MRP</label>
-                        <div class="col-sm-10">
-                            <input type="text" class="form-control" name="price" onChange={(e) => { setprice(e.target.value) }} />
-
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <label class="col-sm-2 col-form-label">Discount %</label>
-                        <div class="col-sm-10">
-                            <input type="number" class="form-control" name="discount" onChange={(e) => { setdiscount(e.target.value) }} />
-                        </div>
-                    </div>
-
-
-
-                    <div class="row mb-3">
-                        <label class="col-sm-2 col-form-label">Quantity</label>
-                        <div class="col-sm-10">
-                            <input type="number" class="form-control" name="qty" onChange={(e) => { setqty(e.target.value) }} />
-                        </div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <label class="col-sm-2 col-form-label">Category name</label>
-
-                        <div class="col-sm-10">
-                            <input type="text" class="form-control" value={categoryName} readOnly />
-                        </div>
-
-
-
-
-                        { /* -------------------------------------------------------------------------------------------------- */}
-                        {/* image uplod */}
-                        <div class="row mb-3">
-                            <label class="col-sm-2 col-form-label" for="customFile">Upload Image</label>
-                            <div class="col-sm-10">
-                                <input type="file" class="form-control" id="customFile" onChange={onFileSelect} />
-                            </div>
-                        </div>
-
-
-
-
-                    </div>
-                    <div className="mb-3">
-                        {/* <div className="float-start" >
-                                <button className="btn4 btn-success" onClick={backToOrderHistory}>Home</button>
-                            </div> */}
-                        <button className="btn btn-dark float-center" onClick={addProduct} >
-                            Add Product
-                        </button>
-                        <br></br>
-
-                    </div>
+        <WorkspacePage title="Add product" layout="form">
+            <form className="workspace-product-form" onSubmit={addProduct}>
+                {categoryError && <p role="alert">Could not load your supplier category.</p>}
+                {error && <p role="alert">{error}</p>}
+                <label className="workspace-product-form__wide">
+                    Product name
+                    <input className="form-control" name="productName" required />
+                </label>
+                <label className="workspace-product-form__wide">
+                    Product description
+                    <textarea className="form-control" name="description" rows={3} required />
+                </label>
+                <label>
+                    MRP
+                    <input className="form-control" name="price" type="number" required />
+                </label>
+                <label>
+                    Discount %
+                    <input className="form-control" name="discount" type="number" required />
+                </label>
+                <label>
+                    Quantity
+                    <input className="form-control" name="qty" type="number" required />
+                </label>
+                <label>
+                    Category name
+                    <input className="form-control" name="categoryName" value={categoryName} readOnly />
+                </label>
+                <label className="workspace-product-form__wide">
+                    Product image
+                    <input className="form-control" name="productImage" type="file" required />
+                </label>
+                <div className="workspace-page__actions workspace-product-form__wide">
+                    <button className="btn" type="submit" disabled={saving || !categoryName}>
+                        {saving ? 'Adding product…' : 'Add product'}
+                    </button>
+                    <Link className="workspace-page__secondary" to="/supplierhome">Back to dashboard</Link>
                 </div>
-            </div>
-        </div >
+            </form>
+        </WorkspacePage>
     );
 }
-
-export default AddProductScreen1;

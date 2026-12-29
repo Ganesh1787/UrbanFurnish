@@ -1,8 +1,6 @@
 import "../../App.css"
-import Header from "../../components/Header"
 import {Link} from 'react-router-dom'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer";
+import WorkspacePage from '../../components/WorkspacePage';
 import ApiCustomerService from "../../services/customer/ApiCustomerService";
 import React, { Component } from 'react';
 import {toast} from "react-toastify";
@@ -53,50 +51,46 @@ onChange = (e) =>
 
   render(){
     return (
-      <div>
-        <Navigation/>
-        <div className="main">
-      <Header title="Add Delivery Partner " />
-      <br/>
-      <div className="form">
+      <WorkspacePage title="Add delivery partner" layout="form">
+      <div className="workspace-form">
       <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">First Name</label>
+          <label htmlFor="workspace-firstName" className="col-sm-4 col-form-label">First Name</label>
           <div className="col-sm-8">
-              <input type="text" className="form-control" name="firstName" value={this.state.firstName} onChange={this.onChange}/>
+              <input id="workspace-firstName" type="text" className="form-control" name="firstName" value={this.state.firstName} onChange={this.onChange}/>
           </div>
        </div>
 
        <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Last Name</label>
+          <label htmlFor="workspace-lastName" className="col-sm-4 col-form-label">Last Name</label>
           <div className="col-sm-8">
-              <input type="text" className="form-control" name="lastName" value={this.state.lastName} onChange={this.onChange}/>
+              <input id="workspace-lastName" type="text" className="form-control" name="lastName" value={this.state.lastName} onChange={this.onChange}/>
           </div>
        </div>
 
-       <div class="row mb-3">
-          <label className="col-sm-4 col-form-label">Email</label>
+       <div className="row mb-3">
+          <label htmlFor="workspace-email" className="col-sm-4 col-form-label">Email</label>
           <div className="col-sm-8">
-              <input type="email" className="form-control" name="email" value={this.state.email} onChange={this.onChange}/>
+              <input id="workspace-email" type="email" className="form-control" name="email" value={this.state.email} onChange={this.onChange}/>
               <span className="text-danger">{this.state.error}</span>
           </div>
        </div>
 
        <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Password</label>
+          <label htmlFor="workspace-password" className="col-sm-4 col-form-label">Password</label>
           <div className="col-sm-8">
-              <input type="password" className="form-control" name="password" autoComplete="new-password" minLength={8} maxLength={72} value={this.state.password} onChange={this.onChange}/>
+              <input id="workspace-password" type="password" className="form-control" name="password" autoComplete="new-password" minLength={8} maxLength={72} value={this.state.password} onChange={this.onChange}/>
           </div>
        </div>
 
        <div className="row mb-3">
-          <label className="col-sm-4 col-form-label">Phone</label>
+          <label htmlFor="workspace-phone" className="col-sm-4 col-form-label">Phone</label>
           <div className="col-sm-8">
-              <input type="text" className="form-control" name="phone" value={this.state.phone} onChange={this.onChange}/>
+              <input id="workspace-phone" type="text" className="form-control" name="phone" value={this.state.phone} onChange={this.onChange}/>
           </div>
        </div>
 
         <div className="mb-3">
-          <button className="btn btn-dark float-center" onClick={this.registerUser}>
+          <button className="btn btn-dark" onClick={this.registerUser}>
             Add Delivery Boy
           </button>
           
@@ -104,8 +98,7 @@ onChange = (e) =>
 
         </div>
       </div>
-    </div>
-      </div>
+      </WorkspacePage>
   )
   }
     

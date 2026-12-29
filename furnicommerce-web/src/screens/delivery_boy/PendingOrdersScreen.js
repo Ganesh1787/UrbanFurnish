@@ -1,7 +1,6 @@
 import {Link} from 'react-router-dom'
 import React, { Component } from 'react'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer"; 
+import WorkspacePage, { WorkspaceTable } from '../../components/WorkspacePage';
 import ApiCustomerService from "../../services/customer/ApiCustomerService";
 
 class PendingOrdersScreen extends Component{
@@ -48,11 +47,8 @@ class PendingOrdersScreen extends Component{
 
     render() {
     return (
-       <div>
-           <Navigation/>
-            <div className="container">
-        <h2 className="text-center">Pending Orders History</h2>
-        <table className="table table-striped">
+       <WorkspacePage title="Pending deliveries">
+        <WorkspaceTable label="Pending deliveries">
             <thead>
                 <tr>
                     <th>Orders Amount</th>
@@ -65,7 +61,7 @@ class PendingOrdersScreen extends Component{
                 </tr>
             </thead>
             <tbody>
-                <div className="container"><h5 className="nameColor1">{this.state.orders.filter(order => order.orderDeliveryStatus === 'PENDING').length == 0 && this.state.message}</h5></div>
+                {this.state.orders.filter(order => order.orderDeliveryStatus === 'PENDING').length == 0 && <tr><td colSpan={7}>{this.state.message}</td></tr>}
                 {this.state.orders.map(
                         order =>
                         order.orderDeliveryStatus === 'PENDING' && <tr key={order.id}>
@@ -81,10 +77,8 @@ class PendingOrdersScreen extends Component{
                     )
                 }
             </tbody>         
-        </table>
-        
-    </div>
-       </div>
+        </WorkspaceTable>
+       </WorkspacePage>
     );
     }
 }

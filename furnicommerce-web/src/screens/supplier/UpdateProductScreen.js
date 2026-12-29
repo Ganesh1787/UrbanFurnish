@@ -1,8 +1,6 @@
 import "../../App.css"
-import Header from '../../components/Header'
 import {Link} from 'react-router-dom'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer";
+import WorkspacePage from '../../components/WorkspacePage';
 import { Component } from "react";
 import ApiSupplierService from "../../services/supplier/ApiSupplierService";
 
@@ -77,41 +75,38 @@ export default class UpdateProductScreen extends Component {
 
     render(){
         return (
-            <div>
-                <Navigation />
-            <div className="main">
-            <Header title="Update Product" />
-            <div className="form">
-            <div class="row mb-3">
-                <label class="col-sm-2 col-form-label">Product Name</label>
-                <div class="col-sm-10">
-                    <input type="text" required autoComplete="off" class="form-control" name="productName" value={this.state.productName} onChange={this.onChange}/>
+            <WorkspacePage title="Update product" layout="form">
+            <div className="workspace-form">
+            <div className="row mb-3">
+                <label htmlFor="workspace-productName" className="col-sm-2 col-form-label">Product Name</label>
+                <div className="col-sm-10">
+                    <input id="workspace-productName" type="text" required autoComplete="off" className="form-control" name="productName" value={this.state.productName} onChange={this.onChange}/>
                 </div>
             </div>
-            <div class="row mb-3">
-                <label class="col-sm-2 col-form-label">Product Description</label>
-                <div class="col-sm-10">
-                    <input type="text" class="form-control" name="description" value={this.state.description} onChange={this.onChange} />
+            <div className="row mb-3">
+                <label htmlFor="workspace-description" className="col-sm-2 col-form-label">Product Description</label>
+                <div className="col-sm-10">
+                    <input id="workspace-description" type="text" className="form-control" name="description" value={this.state.description} onChange={this.onChange} />
                 </div>
 
             </div>
-            <div class="row mb-3">
-                <label class="col-sm-2 col-form-label">MRP</label>
-                <div class="col-sm-10">
-                    <input type="number" class="form-control" name="price" value={this.state.price} onChange={this.onChange} />
+            <div className="row mb-3">
+                <label htmlFor="workspace-price" className="col-sm-2 col-form-label">MRP</label>
+                <div className="col-sm-10">
+                    <input id="workspace-price" type="number" className="form-control" name="price" value={this.state.price} onChange={this.onChange} />
                 </div>
             </div>
-            <div class="row mb-3">
-                <label class="col-sm-2 col-form-label">Discount %</label>
-                <div class="col-sm-10">
-                    <input type="number" class="form-control" name="discount" value={this.state.discount} onChange={this.onChange} />
+            <div className="row mb-3">
+                <label htmlFor="workspace-discount" className="col-sm-2 col-form-label">Discount %</label>
+                <div className="col-sm-10">
+                    <input id="workspace-discount" type="number" className="form-control" name="discount" value={this.state.discount} onChange={this.onChange} />
                 </div>
             </div>
 
-            <div class="row mb-3">
-                <label class="col-sm-2 col-form-label">Quantity</label>
-                <div class="col-sm-10">
-                    <input type="number" class="form-control" name="qty" value={this.state.qty} onChange={this.onChange} />
+            <div className="row mb-3">
+                <label htmlFor="workspace-qty" className="col-sm-2 col-form-label">Quantity</label>
+                <div className="col-sm-10">
+                    <input id="workspace-qty" type="number" className="form-control" name="qty" value={this.state.qty} onChange={this.onChange} />
                 </div>
             </div>
             
@@ -119,15 +114,14 @@ export default class UpdateProductScreen extends Component {
                 <div className="float-start" >
                 <Link to="/supplierhome">Home Page</Link>
                 </div>
-                <button className="btn4 btn-success float-end" onClick={this.updateProduct}>
+                <button className="btn4 btn-success" onClick={this.updateProduct}>
                 Update Product
                 </button>
                 <br></br>
 
             </div>
             </div>
-        </div>
-        </div>
+            </WorkspacePage>
         );
     }
 }

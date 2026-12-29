@@ -1,7 +1,6 @@
 import {Link} from 'react-router-dom'
 import React, { Component } from 'react'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer"; 
+import WorkspacePage, { WorkspaceTable } from '../../components/WorkspacePage';
 import ApiCustomerService from "../../services/customer/ApiCustomerService";
 
 class DeliveryBoyListScreen extends Component{
@@ -39,11 +38,8 @@ class DeliveryBoyListScreen extends Component{
 
     render() {
     return (
-       <div>
-           <Navigation/>
-            <div className="container">
-        <h2 className="text-center">Delivery Boy List</h2>
-        <table className="table table-striped">
+       <WorkspacePage title="Delivery partners">
+        <WorkspaceTable label="Delivery partners">
             <thead>
                 <tr>
                     <th>First Name</th>
@@ -54,7 +50,7 @@ class DeliveryBoyListScreen extends Component{
                 </tr>
             </thead>
             <tbody>
-                <div className="container"><h5 className="nameColor1">{this.state.boys.length == 0 && this.state.message}</h5></div>
+                {this.state.boys.length == 0 && <tr><td colSpan={5}>{this.state.message}</td></tr>}
                 {this.state.boys.map(
                         boy =>
                         <tr key={boy.id}>
@@ -67,10 +63,10 @@ class DeliveryBoyListScreen extends Component{
                     )
                 }
             </tbody>
-            <td><button className="btn btn-dark " onClick={() => this.addDeliveryBoy()}>Add Delivery Boy</button></td>       
-        </table>
-    </div>
-       </div>
+
+        </WorkspaceTable>
+        <div className="workspace-page__actions"><button className="btn btn-dark " onClick={() => this.addDeliveryBoy()}>Add Delivery Boy</button></div>
+       </WorkspacePage>
     );
     }
 }

@@ -1,7 +1,7 @@
 import axios from 'axios';
+import apiOrigin from '../apiOrigin';
 
-const API_ORIGIN = process.env.REACT_APP_API_ORIGIN || `${window.location.protocol}//${window.location.hostname}:8080`;
-const USER_API_BASE_URL = `${API_ORIGIN}/customers`;
+const USER_API_BASE_URL = `${apiOrigin}/customers`;
 const SESSION_REQUEST = { withCredentials: true, timeout: 10000 };
 
 const HOME_BY_ROLE = {

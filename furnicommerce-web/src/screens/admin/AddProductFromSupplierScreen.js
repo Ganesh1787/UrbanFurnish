@@ -1,7 +1,6 @@
 import { Component } from "react";
 import { Link } from "react-router-dom";
-import Footer from "../../components/Footer"
-import Navigation from "../../components/Navigation"
+import WorkspacePage, { WorkspaceTable } from '../../components/WorkspacePage';
 import ApiSupplierService from "../../services/supplier/ApiSupplierService";
 import {toast} from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -75,10 +74,8 @@ export default class AddProductFromSupplierScreen extends Component {
 
     render() {
         return (
-            <div>
-                <Navigation />
-                <div className="container">
-                    <table class="table table-striped" >
+            <WorkspacePage title="Products available from supplier">
+                    <WorkspaceTable label="Products available from supplier">
                         <thead>
                             <tr>
                                 
@@ -116,9 +113,8 @@ export default class AddProductFromSupplierScreen extends Component {
                             }
                         </tbody>
 
-                    </table>
-                </div>
-            </div>
+                    </WorkspaceTable>
+            </WorkspacePage>
         );
     }
 }

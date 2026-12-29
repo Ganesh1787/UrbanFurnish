@@ -1,9 +1,8 @@
 import React, { Component } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Link } from 'react-router-dom';
-import AddToCartButton from '../../components/AddToCartButton';
+import CatalogProductCard from '../../components/CatalogProductCard';
 import Navigation, { rememberCategory, storefrontRooms } from '../../components/Navigation';
-import ProductImage from '../../components/ProductImage';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 
 const sorts = {
@@ -11,13 +10,6 @@ const sorts = {
     low: { label: 'Price: low to high', method: 'sortProductsByLowToHigh' },
     high: { label: 'Price: high to low', method: 'sortProductsByHighToLow' },
 };
-
-const price = new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-});
 
 export default class ProductCategoryScreen extends Component {
     requestNumber = 0;
@@ -103,42 +95,15 @@ export default class ProductCategoryScreen extends Component {
         }
     }
 
-    renderProduct = (product) => {
-        const { addingProduct, cartFeedback } = this.state;
-        const savings = product.price - product.finalPrice;
-        return (
-            <li className="catalog__product" key={product.id}>
-                <Link
-                    className="catalog__product-link"
-                    to="/product-details"
-                    onClick={() => window.localStorage.setItem('product_id', product.id)}
-                >
-                    <div className="catalog__image">
-                        <ProductImage productName={product.productName} />
-                    </div>
-                    <h2>{product.productName}</h2>
-                </Link>
-                <div className="catalog__purchase">
-                    <p className="catalog__price">
-                        <strong>{price.format(product.finalPrice)}</strong>
-                        {savings > 0 && <del>{price.format(product.price)}</del>}
-                    </p>
-                    <AddToCartButton
-                        productName={product.productName}
-                        disabled={addingProduct !== null}
-                        isAdding={addingProduct === product.id}
-                        onClick={() => this.addProductToCart(product)}
-                    />
-                    {savings > 0 && (
-                        <p className="catalog__savings">Save {price.format(savings)}</p>
-                    )}
-                </div>
-                <p className="catalog__feedback" role="status">
-                    {cartFeedback?.productId === product.id && cartFeedback.message}
-                </p>
-            </li>
-        );
-    };
+    renderProduct = (product) => (
+        <CatalogProductCard
+            key={product.id}
+            product={product}
+            addingProduct={this.state.addingProduct}
+            feedback={this.state.cartFeedback?.productId === product.id ? this.state.cartFeedback.message : null}
+            onAdd={(item) => this.addProductToCart(item)}
+        />
+    );
 
     render() {
         const {
