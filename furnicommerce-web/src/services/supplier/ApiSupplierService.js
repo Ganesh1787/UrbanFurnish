@@ -1,7 +1,8 @@
-import axios from 'axios';
+import Axios from 'axios';
 import apiOrigin from '../apiOrigin';
 
 const USER_API_BASE_URL = `${apiOrigin}/supplier`;
+const axios = Axios.create({ withCredentials: true, timeout: 10000 });
 
 /**
  * ApiSupplierService

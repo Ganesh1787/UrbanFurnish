@@ -99,14 +99,14 @@ class ApiCustomerService {
      * Get user address by id
      */
     getUserAddress(user_id) {
-        return axios.get(USER_API_BASE_URL + '/address/' + user_id);
+        return axios.get(USER_API_BASE_URL + '/address/' + user_id, SESSION_REQUEST);
     }
 
     /**
      * Update user address
      */
     editUserAddress(userId, address) {
-        return axios.put(USER_API_BASE_URL + '/address/' + userId, address);
+        return axios.put(USER_API_BASE_URL + '/address/' + userId, address, SESSION_REQUEST);
     }
 
     /**
@@ -206,7 +206,7 @@ class ApiCustomerService {
     }
 
     fetchOrdersdetails(orderId) {
-        return axios.get(USER_API_BASE_URL + '/orderdetailslist/' + orderId);
+        return axios.get(USER_API_BASE_URL + '/orderdetailslist/' + orderId, SESSION_REQUEST);
     }
 
     /**
@@ -232,15 +232,15 @@ class ApiCustomerService {
     }
 
     fetchOrdersListAdmin() {
-        return axios.get(USER_API_BASE_URL + '/orderslist/');
+        return axios.get(USER_API_BASE_URL + '/orderslist/', SESSION_REQUEST);
     }
 
     fetchSupplierList(){
-        return axios.get(USER_API_BASE_URL + '/supplierlist');
+        return axios.get(USER_API_BASE_URL + '/supplierlist', SESSION_REQUEST);
     }
     
     fetchDeliveryBoyList(){
-        return axios.get(USER_API_BASE_URL + '/deliveryboylist/');
+        return axios.get(USER_API_BASE_URL + '/deliveryboylist/', SESSION_REQUEST);
     }
 
     getCustomerAddressDetails(orderId){
@@ -271,13 +271,13 @@ class ApiCustomerService {
         return axios.get(USER_API_BASE_URL + '/getuser/' + customerId);
     }
     getCountForAdmin(){
-        return axios.post(USER_API_BASE_URL + '/getcount/');
+        return axios.post(USER_API_BASE_URL + '/getcount/', null, SESSION_REQUEST);
     }
     deleteSupplier(userId){
-        return axios.delete(USER_API_BASE_URL +'/'+ userId);
+        return axios.delete(USER_API_BASE_URL +'/'+ userId, SESSION_REQUEST);
     }
     deleteDelBoy(userId){
-        return axios.delete(USER_API_BASE_URL +'/delBoy/'+ userId);
+        return axios.delete(USER_API_BASE_URL +'/delBoy/'+ userId, SESSION_REQUEST);
     }
 
 }

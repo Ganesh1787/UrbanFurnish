@@ -1,12 +1,14 @@
 package com.app;
 
 import com.app.controller.UserController;
+import com.app.controller.CustomerController;
 import com.app.dao.UserRepository;
 import com.app.dto.LoginRequest;
 import com.app.dto.SignupRequest;
 import com.app.pojos.Role;
 import com.app.pojos.User;
 import com.app.service.UserServiceImpl;
+import com.app.service.CustomerServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.hibernate.collection.internal.PersistentBag;
 import org.junit.jupiter.api.Test;
@@ -39,8 +41,11 @@ class ApplicationTests {
     private MockMvc api(UserServiceImpl userService) {
         user.setId(42);
         UserController controller = new UserController();
+        CustomerController customerController = new CustomerController();
         ReflectionTestUtils.setField(controller, "userService", userService);
-        return MockMvcBuilders.standaloneSetup(controller)
+        ReflectionTestUtils.setField(customerController, "userService", userService);
+        ReflectionTestUtils.setField(customerController, "custService", mock(CustomerServiceImpl.class));
+        return MockMvcBuilders.standaloneSetup(controller, customerController)
                 .addPlaceholderValue("URBANFURNISH_WEB_ORIGIN", "http://localhost:3000")
                 .build();
     }
@@ -53,15 +58,45 @@ class ApplicationTests {
         PersistentBag orders = new PersistentBag();
         user.setOrders(orders);
         when(repository.findByRole(any(Role.class))).thenReturn(Collections.singletonList(user));
+        User admin = new User("Store", "Admin", "admin@example.org", "", Role.ADMIN, null);
+        admin.setId(51);
+        when(repository.findById(51)).thenReturn(Optional.of(admin));
         MockMvc api = api(service);
 
         for (String route : new String[] {"/customers/supplierlist", "/customers/deliveryboylist"}) {
-            api.perform(get(route))
+            api.perform(get(route).sessionAttr("authenticatedUserId", 51))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.result[0].firstName").value("Store"))
                     .andExpect(jsonPath("$.result[0].orders").doesNotExist());
         }
         assertFalse(orders.wasInitialized());
+    }
+
+    @Test
+    void adminOrdersAndStaffDataRequireAnActiveAdminSession() throws Exception {
+        MockMvc api = api();
+        User admin = new User("Store", "Admin", "admin@example.org", "", Role.ADMIN, null);
+        admin.setId(51);
+        when(accounts.authenticateUser(any(LoginRequest.class))).thenReturn(admin);
+        when(accounts.findSessionUser(51)).thenReturn(admin);
+        when(accounts.findSessionUser(42)).thenReturn(user);
+
+        MockHttpSession adminSession = (MockHttpSession) api.perform(post("/customers/login")
+                        .contentType("application/json")
+                        .content("{\"email\":\"admin@example.org\",\"password\":\"fixture-password\"}"))
+                .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+
+        for (String route : new String[] {"/customers/orderslist", "/customers/supplierlist", "/customers/deliveryboylist"}) {
+            api.perform(get(route).session(adminSession)).andExpect(status().isOk());
+            api.perform(get(route).sessionAttr("authenticatedUserId", 42)).andExpect(status().isForbidden());
+            api.perform(get(route)).andExpect(status().isUnauthorized());
+        }
+        api.perform(delete("/customers/session").session(adminSession)).andExpect(status().isNoContent());
+        assertTrue(adminSession.isInvalid());
+        api.perform(post("/customers/getcount")).andExpect(status().isUnauthorized());
+        api.perform(delete("/customers/51")).andExpect(status().isUnauthorized());
+        api.perform(get("/customers/orderdetailslist/1")).andExpect(status().isUnauthorized());
+        verify(accounts, never()).deleteSupplierAccount(anyInt());
     }
 
     @Test

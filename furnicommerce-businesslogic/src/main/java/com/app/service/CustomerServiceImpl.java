@@ -7,8 +7,10 @@ import java.util.List;
 import java.util.Random;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.app.dao.CartRepository;
 import com.app.dao.CategoryRepository;
@@ -234,6 +236,15 @@ public class CustomerServiceImpl implements ICustomerServices {
 		List<OrderDetails> list = ordersDetailsRepo.findBySelectedOrder(ordersrepo.findById(orderId).get());
 		System.out.println("list : "+ list);
 		return list;
+	}
+
+	public void requireOrderAccess(int orderId, User user) {
+		if (user.getRole() == Role.ADMIN) return;
+		Orders order = ordersrepo.findById(orderId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+		boolean customer = user.getRole() == Role.CUSTOMER && user.getId().equals(order.getSelectedCustomer().getId());
+		boolean delivery = user.getRole() == Role.DELIVERY_BOY && user.getId().equals(order.getSelectedDeliveryBoy().getId());
+		if (!customer && !delivery) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access is not allowed");
 	}
 	
 	@Override

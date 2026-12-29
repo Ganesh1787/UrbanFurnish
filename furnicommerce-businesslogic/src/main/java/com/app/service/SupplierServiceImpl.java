@@ -73,6 +73,14 @@ public class SupplierServiceImpl implements ISupplierService {
 	}
 
 	@Override
+	public boolean managesProduct(User user, int productId) {
+		Supplier supplier = supplierRepository.findByCurrentUser(user);
+		Product product = supplierRepository.getProductById(productId);
+		return supplier != null && supplier.getSupplierCategory() != null && product != null
+				&& supplier.getSupplierCategory().getId().equals(product.getSelectedCategory().getId());
+	}
+
+	@Override
 	public String updateProduct(int productId, Product products) {
 		Product product = productRepo.findById(productId).get();
 		product.setProductName(products.getProductName());

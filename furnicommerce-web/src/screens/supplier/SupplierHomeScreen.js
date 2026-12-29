@@ -6,10 +6,9 @@ export default function SupplierHomeScreen() {
     return (
         <WorkspacePage title="Supplier dashboard" layout="dashboard">
             {state?.notice && <p className="workspace-page__notice" role="status">{state.notice}</p>}
-            <WorkspaceLinks label="Products and orders" links={[
+            <WorkspaceLinks label="Products" links={[
                 ['Add product', '/addproduct'],
                 ['Product list', '/supplier/showproducts'],
-                ['Order status', '/deliveredorderforadmin'],
             ]} />
             <WorkspaceLinks label="Account actions" links={[
                 ['Profile', '/myaccount/profile'],

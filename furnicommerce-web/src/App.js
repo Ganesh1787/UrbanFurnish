@@ -48,6 +48,7 @@ import AddAddressScreen from './screens/admin/AddAdressScreen';
 import SupplierAddress from './screens/admin/SupplierAddressScreen';
 import ShowProductsBySupplierScreen from './screens/admin/ShowProductsBySupplierScreen'
 import Footer from "./components/Footer";
+import AdminRoute from './components/AdminRoute';
 import ApiCustomerService, { forgetUser, rememberUser } from './services/customer/ApiCustomerService';
   import AddProductScreen1 from '../src/screens/supplier/AddProductScreen1';
 
@@ -133,16 +134,16 @@ function App() {
           <Route path="/deliveredorderfordb" component={DeliveredOrdersScreen}/>
           <Route path="/orderdetailspending" component={OrderDetailsForPendingScreen}/>
           <Route path="/orderdetailsdelivered" component={OrdersDetailsForDeliveredScreen}/>
-          <Route path="/pendingorderforadmin" component={PendingOrdersListScreen}/>
-          <Route path="/deliveredorderforadmin" component={DeliverdOrdersListScreen}/>
-          <Route path="/adminhome" component={AdminHomeScreen}/>
-          <Route path="/adminorderdetailsdelivered" component={AdminOrdersDetailsForDeliveredScreen}/>
-          <Route path="/adminorderdetailspending" component={AdminOrdersDetailsForPendingScreen}/>
-          <Route path="/showsupplier" component={ShowSupplierListScreen}/>
-          <Route path="/addproductfromsupplier/:id" component={AddProductFromSupplierScreen} />
-          <Route path="/addSupplier" component={AddSupplierScreen}/>
-          <Route path="/showdeliveryboy" component={ShowDeliveryBoyScreen}/>
-          <Route path="/adddeliveryboy" component={AddDeliveryBoy}/>
+          <AdminRoute path="/pendingorderforadmin" component={PendingOrdersListScreen}/>
+          <AdminRoute path="/deliveredorderforadmin" component={DeliverdOrdersListScreen}/>
+          <AdminRoute path="/adminhome" component={AdminHomeScreen}/>
+          <AdminRoute path="/adminorderdetailsdelivered" component={AdminOrdersDetailsForDeliveredScreen}/>
+          <AdminRoute path="/adminorderdetailspending" component={AdminOrdersDetailsForPendingScreen}/>
+          <AdminRoute path="/showsupplier" component={ShowSupplierListScreen}/>
+          <AdminRoute path="/addproductfromsupplier/:id" component={AddProductFromSupplierScreen} />
+          <AdminRoute path="/addSupplier" component={AddSupplierScreen}/>
+          <AdminRoute path="/showdeliveryboy" component={ShowDeliveryBoyScreen}/>
+          <AdminRoute path="/adddeliveryboy" component={AddDeliveryBoy}/>
           <Route path="/addressdetails1" component={AddressDetailsScreen1}/>
           <Route path="/addressdetails2" component={AddressDetailsScreen2}/>
           <Route path="/supplierhome" component={SupplierHomeScreen}/>
@@ -151,9 +152,9 @@ function App() {
           <Route path="/supplier/updateproduct/:id" component={UpdateProductScreen}/>
           <Route path="/orderaddress" component={OrderAddressScreen}/>
           <Route path="/showorderaddress" component={ShowOrderAddress}/>
-          <Route path="/addaddress/:id" component={AddAddressScreen}/>
-          <Route path="/supplieraddress/:id" component={SupplierAddress} />
-          <Route path="/supplier/showproductsbysupplier/:id" component={ShowProductsBySupplierScreen}/>
+          <AdminRoute path="/addaddress/:id" component={AddAddressScreen}/>
+          <AdminRoute path="/supplieraddress/:id" component={SupplierAddress} />
+          <AdminRoute path="/supplier/showproductsbysupplier/:id" component={ShowProductsBySupplierScreen}/>
         </Switch>
       </div>
     </Router>

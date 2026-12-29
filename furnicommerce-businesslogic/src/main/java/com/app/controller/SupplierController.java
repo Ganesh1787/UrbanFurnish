@@ -3,6 +3,7 @@ package com.app.controller;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,25 +18,40 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.app.dto.ResponseDTO;
 import com.app.pojos.Address;
 import com.app.pojos.Product;
+import com.app.pojos.Role;
 import com.app.pojos.SuppliedProduct;
+import com.app.pojos.User;
 import com.app.service.ISupplierService;
+import com.app.service.UserServiceImpl;
 
 
 @RestController
 @RequestMapping("/supplier")
-@CrossOrigin(origins = "${URBANFURNISH_WEB_ORIGIN:http://localhost:3000}")
+@CrossOrigin(origins = "${URBANFURNISH_WEB_ORIGIN:http://localhost:3000}", allowCredentials = "true")
 public class SupplierController {
 	@Value("${file.upload-dir}")
     private String FILE;
 	@Autowired
 	private ISupplierService supplierServices;
+	@Autowired
+	private UserServiceImpl userService;
+
+	private void requireProductAccess(HttpServletRequest request, int productId) {
+		User user = SessionAccess.requireUser(request, userService);
+		if (user.getRole() == Role.ADMIN) return;
+		if (user.getRole() != Role.SUPPLIER || !supplierServices.managesProduct(user, productId)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access is not allowed");
+		}
+	}
 	
 	@GetMapping("/showproducts/{supplierId}")
-	public ResponseDTO<?> getAllProductsBySupplier(@PathVariable int supplierId) {
+	public ResponseDTO<?> getAllProductsBySupplier(@PathVariable int supplierId, HttpServletRequest request) {
+		SessionAccess.requireSelfOrAdmin(request, userService, supplierId);
 		System.out.println("in getAllProductsBySupplier " + supplierId);
 		try {
 			return new ResponseDTO<>(HttpStatus.OK, "Product List", supplierServices.getAllProductsBySupplier(supplierId));
@@ -46,7 +62,8 @@ public class SupplierController {
 	}
 	
 	@GetMapping("/productcategoryname/{supplierId}")
-	public ResponseDTO<?> getProductCategoryName(@PathVariable int supplierId) {
+	public ResponseDTO<?> getProductCategoryName(@PathVariable int supplierId, HttpServletRequest request) {
+		SessionAccess.requireSelfOrAdmin(request, userService, supplierId);
 		System.out.println("in getAllProductsBySupplier " + supplierId);
 		try {
 			return new ResponseDTO<>(HttpStatus.OK, "Product List", supplierServices.getProductCategoryName(supplierId));
@@ -57,7 +74,8 @@ public class SupplierController {
 	}
 	
 	@GetMapping("/product/{productId}")
-	public ResponseDTO<?> getProductById(@PathVariable int productId){
+	public ResponseDTO<?> getProductById(@PathVariable int productId, HttpServletRequest request){
+		requireProductAccess(request, productId);
 		System.out.println("in getProductById: "+productId);
 		try {		
 			return new ResponseDTO<>(HttpStatus.OK, "Product Added", supplierServices.getProductById(productId));
@@ -68,7 +86,8 @@ public class SupplierController {
 	}
 	
 	@PutMapping("/updateproduct/{productId}")
-	public ResponseDTO<?> updateProduct(@PathVariable int productId,@RequestBody Product product){
+	public ResponseDTO<?> updateProduct(@PathVariable int productId,@RequestBody Product product, HttpServletRequest request){
+		requireProductAccess(request, productId);
 		System.out.println("in update product : "+product);
 		try {	
 			return new ResponseDTO<>(HttpStatus.OK, "Update Product Success", supplierServices.updateProduct(productId, product));
@@ -110,7 +129,8 @@ public class SupplierController {
 	}
 	
 	@PutMapping("/addproduct/{CategoryName}")
-	public ResponseDTO<?> addProduct(@PathVariable String CategoryName, @RequestBody Product product) {
+	public ResponseDTO<?> addProduct(@PathVariable String CategoryName, @RequestBody Product product, HttpServletRequest request) {
+		SessionAccess.requireAdmin(request, userService);
 		System.out.println("in add product : "+product);
 		try {
 			
@@ -123,7 +143,8 @@ public class SupplierController {
 	}
 	
 	@DeleteMapping("/product/{productId}")
-	public ResponseDTO<?> deleteItemFromCart(@PathVariable int productId){
+	public ResponseDTO<?> deleteItemFromCart(@PathVariable int productId, HttpServletRequest request){
+		requireProductAccess(request, productId);
 		System.out.println("in product delete: "+productId);
 		try {		
 			return new ResponseDTO<>(HttpStatus.OK, "Product deleted ", supplierServices.deleteProduct(productId));
@@ -134,7 +155,8 @@ public class SupplierController {
 	}
 	
 	@GetMapping("/suppliedproducts/{supplierId}")
-	public ResponseDTO<?> getSuppliedProducts(@PathVariable int supplierId) {
+	public ResponseDTO<?> getSuppliedProducts(@PathVariable int supplierId, HttpServletRequest request) {
+		SessionAccess.requireAdmin(request, userService);
 		System.out.println("in getSuppliedProducts " + supplierId);
 		try {
 			return new ResponseDTO<>(HttpStatus.OK, "Product List", supplierServices.getSuppliedProducts(supplierId));
@@ -145,7 +167,8 @@ public class SupplierController {
 	}
 	
 	@DeleteMapping("/suppliedproducts/{productId}")
-	public ResponseDTO<?> deleteFromSuppliedProducts(@PathVariable int productId){
+	public ResponseDTO<?> deleteFromSuppliedProducts(@PathVariable int productId, HttpServletRequest request){
+		SessionAccess.requireAdmin(request, userService);
 		System.out.println("in Supplied product delete: "+productId);
 		try {		
 			return new ResponseDTO<>(HttpStatus.OK, "Product deleted ", supplierServices.deleteFromSuppliedProducts(productId));
@@ -156,7 +179,8 @@ public class SupplierController {
 	}
 	
 	@PutMapping("/address/{userId}")
-	public ResponseDTO<?> editAddress(@PathVariable int userId,@RequestBody Address address){
+	public ResponseDTO<?> editAddress(@PathVariable int userId,@RequestBody Address address, HttpServletRequest request){
+		SessionAccess.requireAdmin(request, userService);
 		System.out.println("in add Address: "+userId + "Address : "+address);
 		try {	
 			return new ResponseDTO<>(HttpStatus.OK, "Address Changed successfully", supplierServices.addAddress(userId, address));

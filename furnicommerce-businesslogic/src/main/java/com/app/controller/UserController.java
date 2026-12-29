@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.app.dto.LoginRequest;
 import com.app.dto.PasswordChangeRequest;
@@ -34,8 +33,6 @@ import com.app.service.UserServiceImpl;
 @RequestMapping("/customers")
 @CrossOrigin(origins = "${URBANFURNISH_WEB_ORIGIN:http://localhost:3000}", allowCredentials = "true")
 public class UserController {
-	private static final String SESSION_USER_ID = "authenticatedUserId";
-
 	@Autowired
 	private UserServiceImpl userService;
 	
@@ -43,7 +40,7 @@ public class UserController {
 	public ResponseDTO<UserDTO> authenticateUser(@RequestBody LoginRequest loginRequest, HttpServletRequest request) {
 		User user = userService.authenticateUser(loginRequest);
 		invalidateSession(request);
-		request.getSession().setAttribute(SESSION_USER_ID, user.getId());
+		request.getSession().setAttribute(SessionAccess.USER_ID, user.getId());
 		return new ResponseDTO<>(HttpStatus.OK, "Signed in", UserDTO.from(user));
 	}
 
@@ -68,19 +65,11 @@ public class UserController {
 	}
 
 	private User requireSignedInUser(HttpServletRequest request) {
-		HttpSession session = request.getSession(false);
-		Integer userId = session == null ? null : (Integer) session.getAttribute(SESSION_USER_ID);
-		User user = userService.findSessionUser(userId);
-		if (user == null || user.getRole() == null) {
-			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in first");
-		}
-		return user;
+		return SessionAccess.requireUser(request, userService);
 	}
 
 	private void requireAdministrator(HttpServletRequest request) {
-		if (requireSignedInUser(request).getRole() != Role.ADMIN) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Administrator access is required");
-		}
+		SessionAccess.requireAdmin(request, userService);
 	}
 
 	@PostMapping("/signup")
@@ -115,7 +104,8 @@ public class UserController {
 	}
 	
 	@GetMapping("/address/{userId}")
-	public ResponseDTO<?> getAddress(@PathVariable int userId){
+	public ResponseDTO<?> getAddress(@PathVariable int userId, HttpServletRequest request){
+		SessionAccess.requireSelfOrAdmin(request, userService, userId);
 		System.out.println("in userId: "+userId);
 		try {	
 			return new ResponseDTO<>(HttpStatus.OK, "Address Added", userService.getAddress(userId));
@@ -126,7 +116,8 @@ public class UserController {
 	}
 	
 	@PutMapping("/address/{userId}")
-	public ResponseDTO<?> editAddress(@PathVariable int userId,@RequestBody Address address){
+	public ResponseDTO<?> editAddress(@PathVariable int userId,@RequestBody Address address, HttpServletRequest request){
+		SessionAccess.requireSelfOrAdmin(request, userService, userId);
 		System.out.println("in editAddress: "+userId + "Address : "+address);
 		try {	
 			return new ResponseDTO<>(HttpStatus.OK, "Address Changed successfully", userService.editAddress(userId, address));
@@ -137,12 +128,14 @@ public class UserController {
 	}
 	
 	@GetMapping("/supplierlist")
-	public ResponseDTO<List<UserDTO>> getSupplierList() {
+	public ResponseDTO<List<UserDTO>> getSupplierList(HttpServletRequest request) {
+		requireAdministrator(request);
 		return new ResponseDTO<>(HttpStatus.OK, "Supplier List added successfully", userService.getUsersByRole(Role.SUPPLIER));
 	}
 	
 	@GetMapping("/deliveryboylist")
-	public ResponseDTO<List<UserDTO>> getDeliveryBoyList() {
+	public ResponseDTO<List<UserDTO>> getDeliveryBoyList(HttpServletRequest request) {
+		requireAdministrator(request);
 		return new ResponseDTO<>(HttpStatus.OK, "DeliveryBoy List added successfully", userService.getUsersByRole(Role.DELIVERY_BOY));
 	}
 	
@@ -168,7 +161,8 @@ public class UserController {
 		}
 	}
 	@PostMapping("/getcount")
-    public ResponseDTO<?> findCount(){
+    public ResponseDTO<?> findCount(HttpServletRequest request){
+        requireAdministrator(request);
         System.out.println("in Admin Controller find count method");
         try {
             return new ResponseDTO<>(HttpStatus.OK, "Count retrieved", userService.findcount());
@@ -180,7 +174,8 @@ public class UserController {
 	
 	//delete supplier
 	@DeleteMapping("/{id}")
-    public ResponseDTO<?> deleteSupplierAccount(@PathVariable int id){
+    public ResponseDTO<?> deleteSupplierAccount(@PathVariable int id, HttpServletRequest request){
+        requireAdministrator(request);
         System.out.println("in deleteSupplierAccount: "+id);
         try {
             return new ResponseDTO<>(HttpStatus.OK, "User deleted", userService.deleteSupplierAccount(id));
@@ -191,7 +186,8 @@ public class UserController {
     }
 	// delete deleveryboy
 	@DeleteMapping("/delBoy/{id}")
-    public ResponseDTO<?> deleteDelBoy(@PathVariable int id){
+    public ResponseDTO<?> deleteDelBoy(@PathVariable int id, HttpServletRequest request){
+        requireAdministrator(request);
         System.out.println("in deleteDelBoyMethod: "+id);
         try {
             return new ResponseDTO<>(HttpStatus.OK, "User deleted", userService.deleteDelBoy(id));

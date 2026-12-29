@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import ApiCustomerService, { forgetUser } from '../../services/customer/ApiCustomerService';
 
@@ -7,12 +7,12 @@ export default function LogoutScreen() {
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let active = true;
+    forgetUser();
     ApiCustomerService.logout()
       .then(() => {
         if (active) {
-          forgetUser();
           history.replace('/home');
         }
       })

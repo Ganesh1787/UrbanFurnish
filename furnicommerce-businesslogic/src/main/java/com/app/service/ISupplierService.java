@@ -5,6 +5,7 @@ import java.util.List;
 import com.app.pojos.Address;
 import com.app.pojos.Product;
 import com.app.pojos.SuppliedProduct;
+import com.app.pojos.User;
 
 public interface ISupplierService {
 	List<?> getAllProductsBySupplier(int supplierId);	
@@ -12,6 +13,8 @@ public interface ISupplierService {
 	String getProductCategoryName(int supplierId);	
 	
 	Product getProductById(int productId);
+
+	boolean managesProduct(User user, int productId);
 	
 	String updateProduct(int productId, Product product);
 	

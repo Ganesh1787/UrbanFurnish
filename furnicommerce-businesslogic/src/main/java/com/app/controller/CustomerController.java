@@ -1,6 +1,7 @@
 package com.app.controller;
 
 import java.util.List;
+import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,14 +23,17 @@ import com.app.pojos.OrderAddress;
 import com.app.pojos.Orders;
 import com.app.pojos.Product;
 import com.app.service.CustomerServiceImpl;
+import com.app.service.UserServiceImpl;
 
 @RestController
 @RequestMapping("/customers")
-@CrossOrigin
+@CrossOrigin(origins = "${URBANFURNISH_WEB_ORIGIN:http://localhost:3000}", allowCredentials = "true")
 public class CustomerController {
 	
 	@Autowired
 	private CustomerServiceImpl custService;
+	@Autowired
+	private UserServiceImpl userService;
 	
 	public CustomerController() {
 		System.out.println("in ctor of " + getClass().getName());
@@ -206,7 +210,8 @@ public class CustomerController {
 	
 	
 	@GetMapping("/orderdetailslist/{orderId}")
-	public ResponseDTO<?> getOrdersDetailsList(@PathVariable int orderId){
+	public ResponseDTO<?> getOrdersDetailsList(@PathVariable int orderId, HttpServletRequest request){
+		custService.requireOrderAccess(orderId, SessionAccess.requireUser(request, userService));
 		System.out.println("in getOrdersDetailsList: "+orderId);
 		try {		
 			return new ResponseDTO<>(HttpStatus.OK, "Order Details List Added", custService.getOrdersDetailsList(orderId));
@@ -228,7 +233,8 @@ public class CustomerController {
 	}
 	
 	@GetMapping("/orderslist")
-	public ResponseDTO<?> getAllOrderList(){
+	public ResponseDTO<?> getAllOrderList(HttpServletRequest request){
+		SessionAccess.requireAdmin(request, userService);
 		System.out.println("in getAllOrderList");
 		try {		
 			 List<Orders> list = custService.getAllOrderList();
