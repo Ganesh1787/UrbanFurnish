@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faBoxOpen, faCheckCircle, faClock, faTruck, faUsers } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import WorkspacePage, { WorkspaceLinks, WorkspaceTable } from '../../components/WorkspacePage';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 import './AdminHomeScreen.css';
 
 const metrics = [
-    { label: 'Suppliers', icon: faBoxOpen, color: 'violet', to: '/showsupplier' },
-    { label: 'Customers', icon: faUsers, color: 'blue' },
-    { label: 'Delivery partners', icon: faTruck, color: 'cyan', to: '/showdeliveryboy' },
-    { label: 'Pending orders', icon: faClock, color: 'amber', to: '/pendingorderforadmin' },
-    { label: 'Delivered orders', icon: faCheckCircle, color: 'green', to: '/deliveredorderforadmin' },
+    { label: 'Suppliers', to: '/showsupplier' },
+    { label: 'Customers' },
+    { label: 'Delivery partners', to: '/showdeliveryboy' },
+    { label: 'Pending orders', to: '/pendingorderforadmin' },
+    { label: 'Delivered orders', to: '/deliveredorderforadmin' },
 ];
 
 const periods = [7, 30, 90];
@@ -53,17 +53,15 @@ function buildTrend(orders, days) {
 }
 
 function MetricCard({ metric, value }) {
-    const { label, icon, color, to } = metric;
-    const classes = `admin-metric admin-metric--${color}`;
+    const { label, to } = metric;
     const card = (
         <>
-            <span className="admin-metric__icon"><FontAwesomeIcon icon={icon} aria-hidden="true" /></span>
-            {to && <FontAwesomeIcon className="admin-metric__arrow" icon={faArrowRight} aria-hidden="true" />}
             <span className="admin-metric__label">{label}</span>
+            {to && <FontAwesomeIcon className="admin-metric__arrow" icon={faArrowRight} aria-hidden="true" />}
             <strong>{value == null ? '—' : number.format(value)}</strong>
         </>
     );
-    return to ? <Link className={classes} to={to}>{card}</Link> : <div className={classes}>{card}</div>;
+    return to ? <Link className="admin-metric" to={to}>{card}</Link> : <div className="admin-metric">{card}</div>;
 }
 
 function OrderTrend({ orders, error }) {
@@ -97,21 +95,15 @@ function OrderTrend({ orders, error }) {
                     <div className="admin-trend-chart" aria-hidden="true">
                         <ResponsiveContainer width="100%" height={230}>
                             <AreaChart data={trend} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
-                                <defs>
-                                    <linearGradient id="admin-orders-fill" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor="#7360ec" stopOpacity={0.35} />
-                                        <stop offset="100%" stopColor="#7360ec" stopOpacity={0.02} />
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid stroke="#e8e6f2" strokeDasharray="4 4" vertical={false} />
+                                <CartesianGrid stroke="var(--dashboard-border)" vertical={false} />
                                 <XAxis dataKey="day" tickFormatter={day => formatDate(day, dateLabel)} minTickGap={26}
-                                    tickLine={false} axisLine={false} tick={{ fill: '#615c72', fontSize: 11 }} />
+                                    tickLine={false} axisLine={false} tick={{ fill: 'var(--dashboard-muted)', fontSize: 11 }} />
                                 <YAxis allowDecimals={false} width={34} domain={[0, 'auto']}
-                                    tickLine={false} axisLine={false} tick={{ fill: '#615c72', fontSize: 11 }} />
+                                    tickLine={false} axisLine={false} tick={{ fill: 'var(--dashboard-muted)', fontSize: 11 }} />
                                 <Tooltip labelFormatter={day => formatDate(day, fullDate)}
-                                    contentStyle={{ border: '1px solid #dad5f0', borderRadius: 12 }} />
-                                <Area dataKey="count" name="Orders placed" type="linear" stroke="#5a43d6"
-                                    strokeWidth={3} fill="url(#admin-orders-fill)" isAnimationActive={false} />
+                                    contentStyle={{ border: '1px solid var(--dashboard-border)', borderRadius: 8 }} />
+                                <Area dataKey="count" name="Orders placed" type="linear" stroke="var(--dashboard-accent)"
+                                    strokeWidth={2} fill="var(--dashboard-chart-fill)" isAnimationActive={false} />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
