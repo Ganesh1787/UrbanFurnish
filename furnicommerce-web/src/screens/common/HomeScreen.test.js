@@ -5,6 +5,7 @@ import HomeScreen from './HomeScreen';
 
 jest.mock('../../components/Navigation', () => () => null);
 jest.mock('../../services/customer/ApiCustomerService', () => ({
+    initializeStorefrontCart: jest.fn(),
     fetchAllCategory: jest.fn(),
     fetchProductsForHomePage: jest.fn(),
 }));

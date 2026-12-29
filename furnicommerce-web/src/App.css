@@ -291,6 +291,211 @@
    }
 }
 
+.catalog {
+   --catalog-ink: #25211d;
+   --catalog-muted: #625b53;
+   --catalog-line: #e0d8ce;
+   --catalog-corner: 0.875rem;
+   max-width: 96rem;
+   margin-inline: auto;
+   padding: 0.5rem clamp(1rem, 4vw, 4rem) clamp(2.5rem, 5vw, 4.5rem);
+   color: var(--catalog-ink);
+}
+
+.catalog__header {
+   padding: clamp(1.25rem, 3vw, 2.5rem);
+   border: 1px solid var(--catalog-line);
+   border-radius: var(--catalog-corner);
+   background: #f7f3ed;
+}
+
+.catalog__back {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.45rem;
+   color: var(--catalog-muted);
+   font-size: 0.9rem;
+   font-weight: 600;
+   text-decoration: none;
+}
+
+.catalog__back:hover {
+   color: var(--catalog-ink);
+}
+
+.catalog__header h1 {
+   margin: 0.6rem 0 0;
+   font-family: Georgia, 'Times New Roman', serif;
+   font-size: clamp(2.25rem, 4.25vw, 4.5rem);
+   font-weight: 400;
+   letter-spacing: -0.045em;
+   line-height: 1.05;
+}
+
+.catalog__toolbar {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.6rem 1rem;
+   padding: 1rem 0;
+}
+
+.catalog__toolbar p {
+   margin: 0;
+   color: var(--catalog-muted);
+   font-size: 0.95rem;
+}
+
+.catalog__sort {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   color: var(--catalog-muted);
+   font-size: 0.875rem;
+}
+
+.catalog__sort select,
+.catalog__notice button {
+   padding: 0.5rem 0.65rem;
+   border: 1px solid var(--catalog-line);
+   border-radius: 0.5rem;
+   background: #fff;
+   color: var(--catalog-ink);
+   font: inherit;
+}
+
+.catalog__notice {
+   margin: 0.75rem 0 0;
+   padding: 1rem;
+   border: 1px solid var(--catalog-line);
+   border-radius: var(--catalog-corner);
+   background: #f7f3ed;
+}
+
+.catalog__notice p {
+   margin: 0 0 0.6rem;
+}
+
+.catalog__grid {
+   display: grid;
+   grid-template-columns: repeat(4, minmax(0, 1fr));
+   gap: clamp(0.75rem, 1.6vw, 1.5rem);
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.catalog__product {
+   display: flex;
+   flex-direction: column;
+   min-width: 0;
+   padding: 0.65rem;
+   border: 1px solid var(--catalog-line);
+   border-radius: var(--catalog-corner);
+}
+
+.catalog__product-link {
+   color: var(--catalog-ink);
+   text-decoration: none;
+}
+
+.catalog__product-link:hover {
+   color: var(--catalog-ink);
+}
+
+.catalog__image {
+   overflow: hidden;
+   aspect-ratio: 4 / 3;
+   border-radius: 0.6rem;
+   background: #eee8df;
+}
+
+.catalog__image img:not([hidden]) {
+   display: block;
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+}
+
+.catalog__product h2 {
+   margin: 0.7rem 0;
+   font-size: clamp(1rem, 1.5vw, 1.22rem);
+   line-height: 1.25;
+   overflow-wrap: anywhere;
+}
+
+.catalog__purchase {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr) auto;
+   align-items: start;
+   gap: 0.25rem 0.5rem;
+   padding-top: 0.55rem;
+   border-top: 1px solid var(--catalog-line);
+   margin-top: auto;
+}
+
+.catalog__price {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: baseline;
+   gap: 0.2rem 0.5rem;
+   margin: 0;
+}
+
+.catalog__price strong {
+   font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+}
+
+.catalog__price del,
+.catalog__savings,
+.catalog__feedback {
+   font-size: 0.85rem;
+}
+
+.catalog__price del,
+.catalog__feedback {
+   color: var(--catalog-muted);
+}
+
+.catalog__savings {
+   grid-column: 1 / -1;
+   margin: 0;
+   color: #245741;
+   font-weight: 600;
+}
+
+.catalog__feedback {
+   margin: 0;
+}
+
+.catalog__feedback:not(:empty) {
+   margin-top: 0.4rem;
+}
+
+.catalog :is(a, button, select):focus-visible {
+   outline: 2px solid #5b493d;
+   outline-offset: 2px;
+}
+
+@media (max-width: 66rem) {
+   .catalog__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+   }
+}
+
+@media (max-width: 49rem) {
+   .catalog__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+}
+
+@media (max-width: 25rem) {
+   .catalog__grid {
+      grid-template-columns: minmax(0, 1fr);
+   }
+}
+
  .nameColor2{
    color: #FFFFFF;
 }

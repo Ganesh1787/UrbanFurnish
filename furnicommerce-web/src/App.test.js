@@ -3,6 +3,7 @@ import { MemoryRouter, Route } from 'react-router-dom';
 import LoginScreen from './screens/common/LoginScreen';
 import EditProfileScreen from './screens/common/EditProfileScreen';
 import ShowSupplierList from './screens/admin/ShowSupplierList';
+import ProductCategoryScreen from './screens/customer/ProductCategoryScreen';
 import ApiCustomerService from './services/customer/ApiCustomerService';
 
 jest.mock('./components/Navigation', () => () => null);
@@ -13,8 +14,73 @@ jest.mock('./services/customer/ApiCustomerService', () => ({
     fetchUserByLoginrequest: jest.fn(),
     fetchSupplierList: jest.fn(),
     editUser: jest.fn(),
+    initializeStorefrontCart: jest.fn(),
+    fetchProductsByCategoryId: jest.fn(),
+    sortProductsByLowToHigh: jest.fn(),
+    addProductToStorefrontCart: jest.fn(),
   },
 }));
+
+const catalogProduct = { id: 7, productName: 'Oak chair', finalPrice: 7500, price: 9000 };
+
+function renderCategory() {
+  localStorage.setItem('category_id', '2');
+  localStorage.setItem('category_name', 'Office');
+  ApiCustomerService.fetchProductsByCategoryId.mockResolvedValue({ data: { result: [catalogProduct] } });
+  render(
+    <MemoryRouter initialEntries={['/product-category']}>
+      <Route path="/product-category" component={ProductCategoryScreen} />
+      <Route path="/product-details"><p>Product details</p></Route>
+    </MemoryRouter>
+  );
+}
+
+test('the category screen sorts products and retains the product details route', async () => {
+  const lessExpensive = { ...catalogProduct, id: 10, productName: 'Side chair', finalPrice: 5000 };
+  ApiCustomerService.sortProductsByLowToHigh.mockResolvedValue({
+    data: { result: [lessExpensive, catalogProduct] },
+  });
+  renderCategory();
+  expect(await screen.findByRole('link', { name: 'Oak chair' })).toBeInTheDocument();
+  expect(ApiCustomerService.fetchProductsByCategoryId).toHaveBeenCalledWith(2);
+
+  fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), { target: { value: 'low' } });
+  const sideChair = await screen.findByRole('link', { name: 'Side chair' });
+  expect(ApiCustomerService.sortProductsByLowToHigh).toHaveBeenCalledWith(2);
+  fireEvent.click(sideChair);
+  expect(await screen.findByText('Product details')).toBeInTheDocument();
+  expect(localStorage.getItem('product_id')).toBe('10');
+});
+
+test('the category Add button reports a failed cart request and can be retried', async () => {
+  ApiCustomerService.addProductToStorefrontCart
+    .mockRejectedValueOnce(new Error('Cart failed'))
+    .mockResolvedValueOnce(undefined);
+  renderCategory();
+  fireEvent.click(await screen.findByRole('button', { name: 'Add Oak chair to cart' }));
+  expect(await screen.findByText('Could not add this item to your cart.')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Add Oak chair to cart' }));
+  expect(await screen.findByText('Added to cart.')).toBeInTheDocument();
+  expect(ApiCustomerService.addProductToStorefrontCart).toHaveBeenCalledWith(7);
+});
+
+test('the shared storefront cart increments its count only on API success', async () => {
+  const { default: service } = jest.requireActual('./services/customer/ApiCustomerService');
+  const add = jest.spyOn(service, 'addProductToCart')
+    .mockResolvedValueOnce({ data: { status: 'INTERNAL_SERVER_ERROR', result: null } })
+    .mockResolvedValueOnce({ data: { status: 'OK', result: 'Items added' } });
+  localStorage.setItem('user_id', '42');
+  localStorage.setItem('cart_size', '2');
+  try {
+    await expect(service.addProductToStorefrontCart(7)).rejects.toThrow();
+    expect(localStorage.getItem('cart_size')).toBe('2');
+    await service.addProductToStorefrontCart(7);
+    expect(add).toHaveBeenLastCalledWith({ userId: 42, productId: 7 });
+    expect(localStorage.getItem('cart_size')).toBe('3');
+  } finally {
+    add.mockRestore();
+  }
+});
 
 beforeEach(() => {
   window.localStorage.clear();

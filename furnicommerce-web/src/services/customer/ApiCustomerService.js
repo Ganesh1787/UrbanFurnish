@@ -145,6 +145,30 @@ class ApiCustomerService {
     }
 
     // Cart related methods
+    initializeStorefrontCart() {
+        const storage = window.localStorage;
+        const userId = Number(storage.getItem('user_id'));
+        const cartSize = Number(storage.getItem('cart_size'));
+        const cartUserId = Number.isSafeInteger(userId) && userId > 0 ? userId : 9999;
+        storage.setItem('user_id', cartUserId);
+        storage.setItem('cart_size', Number.isSafeInteger(cartSize) && cartSize >= 0 ? cartSize : 0);
+        return cartUserId;
+    }
+
+    async addProductToStorefrontCart(productId) {
+        const storage = window.localStorage;
+        const userId = this.initializeStorefrontCart();
+        const { data } = await this.addProductToCart({ userId, productId });
+        if (data.status !== 'OK' || !data.result || data.result === 'product not added') {
+            throw new Error('The cart API did not confirm the add.');
+        }
+
+        if (Number(storage.getItem('user_id')) === userId) {
+            storage.setItem('cart_size', Number(storage.getItem('cart_size')) + 1);
+            storage.setItem('addressStatus', false);
+        }
+    }
+
     addProductToCart(cart){ 
         return axios.post(USER_API_BASE_URL + '/cart', cart);
     }

@@ -86,13 +86,7 @@ class HomeScreen extends Component {
             this.featuredResizeObserver.observe(this.featuredList.current);
         }
 
-        const storage = window.localStorage;
-        if (!storage.getItem('cart_size') || !Number.isSafeInteger(Number(storage.getItem('cart_size')))) {
-            storage.setItem('cart_size', 0);
-        }
-        if (!storage.getItem('user_id') || !Number.isSafeInteger(Number(storage.getItem('user_id')))) {
-            storage.setItem('user_id', 9999);
-        }
+        ApiCustomerService.initializeStorefrontCart();
 
         ApiCustomerService.fetchAllCategory()
             .then(({ data }) => {
@@ -119,21 +113,11 @@ class HomeScreen extends Component {
     }
 
     async addProductToCart(product) {
-        const storage = window.localStorage;
         this.setState({ addingProduct: product.id, cartFeedback: null });
 
         let message;
         try {
-            const { data } = await ApiCustomerService.addProductToCart({
-                userId: Number(storage.getItem('user_id')),
-                productId: product.id,
-            });
-            if (data.status !== 'OK' || !data.result || data.result === 'product not added') {
-                throw new Error();
-            }
-
-            storage.setItem('cart_size', Number(storage.getItem('cart_size')) + 1);
-            storage.setItem('addressStatus', false);
+            await ApiCustomerService.addProductToStorefrontCart(product.id);
             message = 'Added to cart.';
         } catch {
             message = 'Could not add this item to your cart.';
