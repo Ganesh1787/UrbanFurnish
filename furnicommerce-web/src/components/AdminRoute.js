@@ -33,12 +33,8 @@ function AdminAccess({ children }) {
                 setAccess({ status: 'verified', role: user.role });
             } catch (error) {
                 if (current !== version) return;
-                if (error.response?.status === 401) {
-                    forgetUser();
-                    setAccess({ status: 'guest' });
-                } else {
-                    setAccess({ status: 'unavailable' });
-                }
+                if (error.response?.status === 401) forgetUser();
+                setAccess({ status: 'guest' });
             }
         }
 
@@ -69,8 +65,7 @@ function AdminAccess({ children }) {
     }, []);
 
     if (access.status === 'checking') return <p className="container py-4" role="status">Checking administrator access…</p>;
-    if (access.status === 'unavailable') return <Redirect to={{ pathname: '/login', state: { notice: 'Could not verify your session. Sign in again.' } }} />;
-    if (access.status === 'guest') return <Redirect to="/login" />;
+    if (access.status === 'guest') return <Redirect to="/home" />;
     if (access.role !== 'ADMIN') return <Redirect to={homeForRole(access.role)} />;
     return children;
 }
