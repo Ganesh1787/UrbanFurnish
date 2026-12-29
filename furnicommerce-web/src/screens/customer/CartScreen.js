@@ -1,156 +1,247 @@
-import { Link } from 'react-router-dom'
-import React, { Component } from 'react'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer";
-import ApiCustomerService from "../../services/customer/ApiCustomerService";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import React, { Component } from 'react';
+import { Link } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
+import Navigation from '../../components/Navigation';
+import ProductImage from '../../components/ProductImage';
+import ApiCustomerService from '../../services/customer/ApiCustomerService';
 
+const price = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+});
 
-toast.configure()
-class CartScreen extends Component {
-
-    constructor(props) {
-        super(props)
-        this.state = {
-            cart: [],
-            st: false,
-            tamt: 0,
-            samt: 0,
-            sts: 'Cart Is Empty',
-        }
-        this.getStatus = this.getStatus.bind(this);
-        this.placeOrder = this.placeOrder.bind(this);
-        this.deleteProduct = this.deleteProduct.bind(this);
-        this.addAddress = this.addAddress.bind(this);
-    }
+export default class CartScreen extends Component {
+    state = {
+        cart: [],
+        total: 0,
+        savings: 0,
+        itemCount: 0,
+        status: 'loading',
+        changingItem: null,
+        feedback: '',
+    };
 
     componentDidMount() {
-        this.getStatus();
-        let size = JSON.parse(window.localStorage.getItem("cart_size"))
-        if (size !== 0) {
-            ApiCustomerService.getCartByUserId(JSON.parse(window.localStorage.getItem("user_id")))
-                .then((res) => {
-                    this.setState({ cart: res.data.result })
-                });
-
-            ApiCustomerService.getTAmtUserId(JSON.parse(window.localStorage.getItem("user_id")))
-                .then((res) => {
-                    this.setState({ tamt: res.data.result })
-                });
-
-            ApiCustomerService.getSAmtByUserId(JSON.parse(window.localStorage.getItem("user_id")))
-                .then((res) => {
-                    this.setState({ samt: res.data.result })
-                });
+        this.mounted = true;
+        this.userId = ApiCustomerService.initializeStorefrontCart();
+        const storage = window.localStorage;
+        if (storage.getItem('status') === 'true' || Number(storage.getItem('cart_size')) > 0) {
+            this.loadCart();
+        } else {
+            this.setState({ status: 'ready' });
         }
-
     }
 
-    getStatus() {
-        this.setState(prevState => ({ st: window.localStorage.getItem("status") == 'true' }))
+    componentWillUnmount() {
+        this.mounted = false;
     }
 
-    placeOrder() {
-        let size = JSON.parse(window.localStorage.getItem("cart_size"))
-        if (size == 0) {
+    loadCart = async (showLoading = true) => {
+        if (showLoading) this.setState({ status: 'loading' });
+        try {
+            const { data } = await ApiCustomerService.getCartByUserId(this.userId);
+            if (data.status !== 'OK' || !Array.isArray(data.result)) throw new Error('Invalid cart');
 
-            toast.error(" !!! Cart Is Empty !!!");
-        }
-        if (size !== 0) {
-            window.localStorage.setItem("add", this.state.pinCode)
-            if (this.state.st && window.localStorage.getItem("addressStatus") == 'false') {
-                toast.error(" !!! Enter Valid Address !!!")
+            const cart = data.result;
+            const itemCount = cart.reduce((sum, item) => sum + item.qty, 0);
+            if (Number(window.localStorage.getItem('user_id')) === this.userId) {
+                window.localStorage.setItem('cart_size', itemCount);
             }
-            !this.state.st && this.props.history.push('/login');
-            if (window.localStorage.getItem("addressStatus") == 'true') {
-                window.localStorage.setItem("addressStatus", false)
-                this.state.st && this.props.history.push('/payment');
-                !this.state.st && this.props.history.push('/login');
-                window.localStorage.setItem("total_price", this.state.tamt)
+            if (!this.mounted) return;
+
+            let total = 0;
+            let savings = 0;
+            if (cart.length > 0) {
+                const [{ data: totalData }, { data: savingsData }] = await Promise.all([
+                    ApiCustomerService.getTAmtUserId(this.userId),
+                    ApiCustomerService.getSAmtByUserId(this.userId),
+                ]);
+                if (totalData.status !== 'OK' || savingsData.status !== 'OK'
+                    || !Number.isFinite(totalData.result) || !Number.isFinite(savingsData.result)) {
+                    throw new Error('Invalid cart totals');
+                }
+                total = totalData.result;
+                savings = Math.max(0, savingsData.result);
             }
 
+            if (this.mounted) this.setState({ cart, total, savings, itemCount, status: 'ready' });
+        } catch {
+            if (this.mounted) this.setState({ status: 'error' });
         }
+    };
 
-    }
+    updateItem = async (item, remove) => {
+        if (this.state.changingItem !== null) return;
+        this.setState({ changingItem: item.id, feedback: '' });
 
-    addAddress() {
-        let size = JSON.parse(window.localStorage.getItem("cart_size"))
-        if (size == 0) {
-            toast.error(" !!! Cart Is Empty !!!")
-        }
-        if (size !== 0) {
-            this.state.st && window.localStorage.setItem("addressStatus", true)
-            !this.state.st && this.props.history.push('/login');
-            this.state.st && this.props.history.push('/orderaddress');
-        }
-    }
-
-    deleteProduct(cartId, qty) {
-        ApiCustomerService.deleteCartByUserId(cartId)
-            .then((res) => {
-                window.location.reload();
-                JSON.stringify(window.localStorage.setItem("cart_size", JSON.parse(window.localStorage.getItem("cart_size")) - qty));
+        try {
+            if (remove) {
+                const { data } = await ApiCustomerService.deleteCartByUserId(item.id);
+                if (data.status !== 'OK') throw new Error('Removal was not confirmed');
+            } else {
+                await ApiCustomerService.addProductToStorefrontCart(item.productId);
+            }
+            if (this.mounted) {
+                this.setState({ feedback: remove ? item.productName + ' removed.' : 'Added another ' + item.productName + '.' });
+                await this.loadCart(false);
+            }
+        } catch {
+            if (this.mounted) this.setState({
+                feedback: (remove ? 'Could not remove ' : 'Could not add another ') + item.productName + '. Try again.',
             });
+        } finally {
+            if (this.mounted) this.setState({ changingItem: null });
+        }
+    };
 
-    }
+    addAddress = () => {
+        const storage = window.localStorage;
+        if (storage.getItem('status') !== 'true') {
+            this.props.history.push('/login');
+            return;
+        }
+
+        storage.removeItem('address_id');
+        storage.setItem('addressStatus', true);
+        this.props.history.push('/orderaddress');
+    };
+
+    placeOrder = () => {
+        const storage = window.localStorage;
+        const addressId = Number(storage.getItem('address_id'));
+        if (storage.getItem('status') !== 'true'
+            || storage.getItem('addressStatus') !== 'true'
+            || !Number.isSafeInteger(addressId) || addressId <= 0) {
+            this.addAddress();
+            return;
+        }
+
+        storage.setItem('total_price', this.state.total);
+        storage.setItem('addressStatus', false);
+        this.props.history.push('/payment');
+    };
 
     render() {
+        const { cart, total, savings, itemCount, status, changingItem, feedback } = this.state;
+        const storage = window.localStorage;
+        const signedIn = storage.getItem('status') === 'true';
+        const addressId = Number(storage.getItem('address_id'));
+        const hasAddress = signedIn && storage.getItem('addressStatus') === 'true'
+            && Number.isSafeInteger(addressId) && addressId > 0;
+
         return (
-
-            <div>
-
+            <>
                 <Navigation />
-                <div className="container">
-                    <h2 className="text-center">Cart Details</h2>
-                    {this.state.cart.length == 0 &&
-                        <div className="container"><h5 className="nameColor1">{JSON.parse(window.localStorage.getItem("cart_size")) == 0 && this.state.sts}</h5></div>
-                    }
-                    {this.state.cart.length > 0 &&
-                        <table className="table table-striped">
-                            <thead>
-                                <tr className="float-center">
-                                    <th >Product Name</th>
-                                    <th>Price ₹</th>
-                                    <th>QTY</th>
+                <main className="shopping-cart">
+                    <header className="shopping-cart__heading">
+                        <h1>Your cart</h1>
+                        {status === 'ready' && cart.length > 0 && <Link to="/home">Continue shopping</Link>}
+                    </header>
+                    <p className="shopping-cart__feedback" role="status">{feedback}</p>
 
-                                    <th>Delete</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                    {status === 'loading' && <p className="shopping-cart__notice" role="status">Loading your cart…</p>}
+                    {status === 'error' && (
+                        <div className="shopping-cart__notice" role="alert">
+                            <p>Could not load your cart.</p>
+                            <button type="button" className="shopping-cart__secondary" onClick={() => this.loadCart()}>Try again</button>
+                        </div>
+                    )}
+                    {status === 'ready' && cart.length === 0 && (
+                        <div className="shopping-cart__notice">
+                            <h2>Your cart is empty</h2>
+                            <Link className="shopping-cart__primary" to="/home">Continue shopping</Link>
+                        </div>
+                    )}
 
-                                {this.state.cart.map(product =>
-                                    <tr key={product.id}>
-                                        <td>{product.productName}</td>
-                                        <td>{product.finalPrice}</td>
-                                        <td >{product.qty}</td>
-
-                                        <td>
-                                            <button className="btn4 btn-danger" onClick={() => this.deleteProduct(product.id, product.qty)}>Delete</button>
-                                        </td>
-                                    </tr>
+                    {status === 'ready' && cart.length > 0 && (
+                        <div className="shopping-cart__layout">
+                            <section className="shopping-cart__items" aria-labelledby="cart-items-heading">
+                                <h2 id="cart-items-heading">Items ({itemCount})</h2>
+                                <ul>
+                                    {cart.map((item) => (
+                                        <li className="shopping-cart__item" key={item.id} aria-busy={changingItem === item.id}>
+                                            <Link
+                                                className="shopping-cart__product"
+                                                to="/product-details"
+                                                onClick={() => storage.setItem('product_id', item.productId)}
+                                            >
+                                                <span className="shopping-cart__photo"><ProductImage productName={item.productName} /></span>
+                                                <div>
+                                                    <h3>{item.productName}</h3>
+                                                    <p>{price.format(item.finalPrice)} each</p>
+                                                </div>
+                                            </Link>
+                                            <div className="shopping-cart__item-price">
+                                                <strong>{price.format(item.finalPrice * item.qty)}</strong>
+                                                {item.price > item.finalPrice && <del>{price.format(item.price * item.qty)}</del>}
+                                            </div>
+                                            <div className="shopping-cart__quantity">
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Remove ${item.productName} from cart`}
+                                                    disabled={changingItem !== null}
+                                                    onClick={() => this.updateItem(item, true)}
+                                                >
+                                                    <FontAwesomeIcon icon={faTrashAlt} aria-hidden="true" />
+                                                </button>
+                                                <span><span className="visually-hidden">Quantity </span>{item.qty}</span>
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Add one more ${item.productName}`}
+                                                    disabled={changingItem !== null}
+                                                    onClick={() => this.updateItem(item, false)}
+                                                >
+                                                    <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
+                                                </button>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                            <aside className="shopping-cart__summary" aria-labelledby="cart-summary-heading">
+                                <h2 id="cart-summary-heading">Order summary</h2>
+                                <dl>
+                                    <div>
+                                        <dt>Items subtotal</dt>
+                                        <dd>{price.format(total + savings)}</dd>
+                                    </div>
+                                    {savings > 0 && (
+                                        <div>
+                                            <dt>Savings</dt>
+                                            <dd>−{price.format(savings)}</dd>
+                                        </div>
+                                    )}
+                                    <div className="shopping-cart__total">
+                                        <dt>Total</dt>
+                                        <dd>{price.format(total)}</dd>
+                                    </div>
+                                </dl>
+                                <button
+                                    type="button"
+                                    className="shopping-cart__primary"
+                                    disabled={changingItem !== null}
+                                    onClick={this.placeOrder}
+                                >
+                                    {hasAddress ? 'Continue to payment' : signedIn ? 'Add delivery address' : 'Sign in to checkout'}
+                                </button>
+                                {hasAddress && (
+                                    <button
+                                        type="button"
+                                        className="shopping-cart__secondary"
+                                        disabled={changingItem !== null}
+                                        onClick={this.addAddress}
+                                    >
+                                        Change delivery address
+                                    </button>
                                 )}
-                            </tbody>
-                        </table>
-
-                    }
-                    <br />
-
-                    <div className="float-end">
-                        <h5>Total Price ₹ : {this.state.tamt}</h5>
-                        <h5>Savings Amount ₹ : {this.state.samt}</h5>
-                        <button className="btn4 btn-primary" style={{ width: '200px' }} onClick={() => this.addAddress()}>Add Address</button><br /><br />
-                        <button className="btn4 btn-primary" style={{ width: '200px' }} onClick={() => this.placeOrder()}>proceed to Order</button>
-                    </div>
-                    <br />
-                    <br />
-                    <br />
-                    <br />
-                    <br />
-                    <br />
-                </div>
-            </div>
+                            </aside>
+                        </div>
+                    )}
+                </main>
+            </>
         );
     }
 }
-export default CartScreen

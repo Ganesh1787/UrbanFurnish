@@ -5,6 +5,7 @@ import EditProfileScreen from './screens/common/EditProfileScreen';
 import ShowSupplierList from './screens/admin/ShowSupplierList';
 import ProductCategoryScreen from './screens/customer/ProductCategoryScreen';
 import ProductDetailsScreen from './screens/customer/ProductDetailsScreen';
+import CartScreen from './screens/customer/CartScreen';
 import ApiCustomerService from './services/customer/ApiCustomerService';
 
 jest.mock('./components/Navigation', () => ({
@@ -25,10 +26,71 @@ jest.mock('./services/customer/ApiCustomerService', () => ({
     fetchProductsById: jest.fn(),
     sortProductsByLowToHigh: jest.fn(),
     addProductToStorefrontCart: jest.fn(),
+    getCartByUserId: jest.fn(),
+    getTAmtUserId: jest.fn(),
+    getSAmtByUserId: jest.fn(),
+    deleteCartByUserId: jest.fn(),
   },
 }));
 
 const catalogProduct = { id: 7, productName: 'Oak chair', finalPrice: 7500, price: 9000 };
+const cartItem = { ...catalogProduct, id: 51, productId: 7, qty: 2 };
+
+function cartResponse(result) {
+  return { data: { status: 'OK', result } };
+}
+
+function renderCart(addressId) {
+  localStorage.setItem('user_id', '42');
+  localStorage.setItem('status', 'true');
+  localStorage.setItem('addressStatus', 'true');
+  if (addressId) localStorage.setItem('address_id', addressId);
+  ApiCustomerService.initializeStorefrontCart.mockReturnValue(42);
+  ApiCustomerService.getCartByUserId.mockResolvedValue(cartResponse([cartItem]));
+  ApiCustomerService.getTAmtUserId.mockResolvedValue(cartResponse(15000));
+  ApiCustomerService.getSAmtByUserId.mockResolvedValue(cartResponse(3000));
+  render(
+    <MemoryRouter initialEntries={['/cart']}>
+      <Route path="/cart" component={CartScreen} />
+      <Route path="/orderaddress"><p>Address form</p></Route>
+      <Route path="/payment"><p>Payment screen</p></Route>
+    </MemoryRouter>
+  );
+}
+
+test('the cart uses the existing add and remove actions and refreshes its quantity', async () => {
+  ApiCustomerService.getCartByUserId
+    .mockResolvedValueOnce(cartResponse([cartItem]))
+    .mockResolvedValueOnce(cartResponse([{ ...cartItem, qty: 3 }]))
+    .mockResolvedValueOnce(cartResponse([]));
+  ApiCustomerService.addProductToStorefrontCart.mockResolvedValueOnce(undefined);
+  ApiCustomerService.deleteCartByUserId.mockResolvedValueOnce(cartResponse('Removed'));
+  renderCart();
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Add one more Oak chair' }));
+  expect(await screen.findByRole('heading', { name: 'Items (3)' })).toBeInTheDocument();
+  expect(ApiCustomerService.addProductToStorefrontCart).toHaveBeenCalledWith(7);
+  expect(localStorage.getItem('cart_size')).toBe('3');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Remove Oak chair from cart' }));
+  expect(await screen.findByRole('heading', { name: 'Your cart is empty' })).toBeInTheDocument();
+  expect(ApiCustomerService.deleteCartByUserId).toHaveBeenCalledWith(51);
+  expect(localStorage.getItem('cart_size')).toBe('0');
+});
+
+test('the cart opens the existing address form until a delivery address has been saved', async () => {
+  renderCart();
+  fireEvent.click(await screen.findByRole('button', { name: 'Add delivery address' }));
+  expect(await screen.findByText('Address form')).toBeInTheDocument();
+  expect(localStorage.getItem('addressStatus')).toBe('true');
+});
+
+test('the cart sends its API total to the existing payment screen when an address is ready', async () => {
+  renderCart(12);
+  fireEvent.click(await screen.findByRole('button', { name: 'Continue to payment' }));
+  expect(await screen.findByText('Payment screen')).toBeInTheDocument();
+  expect(localStorage.getItem('total_price')).toBe('15000');
+});
 
 function renderProductDetails(qty) {
   localStorage.setItem('product_id', '7');
