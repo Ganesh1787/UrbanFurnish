@@ -1,26 +1,18 @@
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer";
+import { Link } from 'react-router-dom';
+import WorkspacePage from '../../components/WorkspacePage';
 
-const FAQSScreen = () => {
+export default function FAQSScreen() {
     return (
-        <div>
-            <Navigation/>
-             <div className="main1">
-            <h3>FAQs : </h3>
+        <WorkspacePage title="FAQs" layout="article">
+            <details open>
+                <summary>How do I register?</summary>
+                <p>Open <Link to="/create-account">Create an account</Link> and enter your name, email and password. After you submit the form, sign in with the email and password you just registered.</p>
+            </details>
+            <h2>Still need help?</h2>
             <p>
-            Kindly check the FAQ below if you are not very familiar with the functioning of this website. If your query is of urgent nature and is different from the set of questions then do write to us at ("customerservice@customfurniture.in") or call us on 8268001714 between 10 am & 5 pm on all days including Sunday to get our immediate help.
+                Email <a href="mailto:customerservice@customfurniture.in">customerservice@customfurniture.in</a> or
+                call <a href="tel:+918268001714">8268001714</a> daily from 10 am to 5 pm.
             </p>
-            <h5>Registration : </h5>
-            <h5>How do I register?</h5>
-            <p>
-            You can register by clicking on the “Sign Up” link at the top right corner of the homepage. Please provide the information in the form that appears. You can review the terms and conditions, provide your payment mode details and submit the registration information.            </p>
-        </div>
-        </div>
+        </WorkspacePage>
     );
 }
-export default FAQSScreen
-
-
-
-
-

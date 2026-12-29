@@ -1,7 +1,6 @@
 import {Link} from 'react-router-dom'
 import React, { Component } from 'react'
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer"; 
+import WorkspacePage, { WorkspaceTable } from '../../components/WorkspacePage';
 import ApiCustomerService from "../../services/customer/ApiCustomerService";
 
 class DeliveredOrdersScreen extends Component{
@@ -40,11 +39,8 @@ class DeliveredOrdersScreen extends Component{
 
     render() {
     return (
-       <div>
-           <Navigation/>
-            <div className="container">
-        <h2 className="text-center">Delivered Orders History</h2>
-        <table className="table table-striped">
+       <WorkspacePage title="Delivered orders">
+        <WorkspaceTable label="Delivered orders">
             <thead>
                 <tr>
                     <th>Orders Amount</th>
@@ -56,7 +52,7 @@ class DeliveredOrdersScreen extends Component{
                 </tr>
             </thead>
             <tbody>
-            <div className="container"><h5 className="nameColor1">{this.state.orders.filter(order => order.orderDeliveryStatus === 'DELIVERED').length == 0 && this.state.message}</h5></div>
+            {this.state.orders.filter(order => order.orderDeliveryStatus === 'DELIVERED').length == 0 && <tr><td colSpan={6}>{this.state.message}</td></tr>}
                 {this.state.orders.map(
                         order =>
                         order.orderDeliveryStatus === 'DELIVERED' && <tr key={order.id}>
@@ -71,10 +67,8 @@ class DeliveredOrdersScreen extends Component{
                     )
                 }
             </tbody>         
-        </table>
-        
-    </div>
-       </div>
+        </WorkspaceTable>
+       </WorkspacePage>
     );
     }
 }

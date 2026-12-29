@@ -1,13 +1,9 @@
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer"; 
+import WorkspacePage from '../../components/WorkspacePage';
 
 const PrivacyPolicyScreen = () => {
     return (
-        <div>
-             <Navigation/>
-            <div className="main1">
-            <h3>Privacy Policy : </h3>
-            <h5>Personal Information</h5>
+        <WorkspacePage title="Privacy policy" layout="article">
+            <h2>Personal Information</h2>
             <p>
             "CUSTOM FURNITURE" (“"CUSTOM FURNITURE"”) is the licensed owner of 
             the brand "CUSTOM FURNITURE" and the website customfurniture.in 
@@ -20,7 +16,7 @@ const PrivacyPolicyScreen = () => {
             and use of your data by "CUSTOM FURNITURE" in the manner 
             provided in this Privacy Policy.
             </p>
-            <h5>What information is, or may be, collected form you?</h5>
+            <h2>What information is, or may be, collected form you?</h2>
             <p>
             As part of the registration process on the Site, 
             "CUSTOM FURNITURE" may collect the following personally 
@@ -31,9 +27,8 @@ const PrivacyPolicyScreen = () => {
             ucation, address etc.) and information about the pages on 
             the site you visit/access, the links you click on the 
             site, the number of times you access the page and any such 
-            owsing information.</p> 
-        </div>
-        </div>
+            owsing information.</p>
+        </WorkspacePage>
       
     );
 }

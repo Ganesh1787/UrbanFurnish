@@ -1,68 +1,23 @@
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer"; 
-import React, { Component } from 'react'
+import { useLocation } from 'react-router-dom';
+import WorkspacePage, { WorkspaceLinks } from '../../components/WorkspacePage';
 
-class SupplierHomeScreen extends Component {
-    constructor(props) {
-        super(props)
-        
-        this.showProfile = this.showProfile.bind(this);
-        this.editProfile = this.editProfile.bind(this);
-        this.changePassword = this.changePassword.bind(this);
-        this.changeAddress = this.changeAddress.bind(this);
-        this.addProduct = this.addProduct.bind(this);
-        this.productDetails = this.productDetails.bind(this);
-        this.logout = this.logout.bind(this);
-    }
-
-    showProfile(){
-        this.props.history.push('/myaccount/profile');
-    }
-
-    editProfile(){
-        this.props.history.push('/myaccount/editprofile');
-    }
-
-    changePassword(){
-        this.props.history.push('/myaccount/change-password');
-    }
-
-    changeAddress(){
-        this.props.history.push('/myaccount/changeaddress');
-    }
-
-    addProduct(){
-        this.props.history.push('/addproduct');
-    }
-
-    productDetails(){
-        this.props.history.push('/supplier/showproducts');
-    }
-    showdeliveredOrders(){
-        this.props.history.push('/deliveredorderforadmin');
-    }
-
-    logout(){
-        this.props.history.push('/logout');
-    }
-   render(){
+export default function SupplierHomeScreen() {
+    const { state } = useLocation();
     return (
-        <div>
-            <Navigation/>
-            <div className="main1">
-            <table>
-                <td><button  className="btn btn-dark" onClick={() => this.showProfile()}>Profile</button></td>
-                <td><button className="btn btn-dark" onClick={() => this.editProfile()}>Edit Profile</button></td>
-                <td><button  className="btn btn-dark" onClick={() => this.changePassword()}>Change Password</button></td>
-                <td><button className="btn btn-dark" onClick={() => this.changeAddress()}>Change Address</button></td>
-                <td><button  className="btn btn-dark" onClick={() => this.addProduct()}>Add Product</button></td>
-                <td><button className="btn btn-dark" onClick={() => this.productDetails()}>Product List</button></td>
-                <td><button className="btn btn-dark" onClick={() => this.showdeliveredOrders()}>Order Status</button></td>
-                <td><button  className="btn btn-dark" onClick={() => this.logout()}>Logout</button></td>
-            </table>
-        </div>
-        </div>
+        <WorkspacePage title="Supplier dashboard" layout="dashboard">
+            {state?.notice && <p className="workspace-page__notice" role="status">{state.notice}</p>}
+            <WorkspaceLinks label="Products and orders" links={[
+                ['Add product', '/addproduct'],
+                ['Product list', '/supplier/showproducts'],
+                ['Order status', '/deliveredorderforadmin'],
+            ]} />
+            <WorkspaceLinks label="Account actions" links={[
+                ['Profile', '/myaccount/profile'],
+                ['Edit profile', '/myaccount/editprofile'],
+                ['Change password', '/myaccount/change-password'],
+                ['Change address', '/myaccount/changeaddress'],
+                ['Log out', '/logout'],
+            ]} />
+        </WorkspacePage>
     );
-   }
 }
-export default SupplierHomeScreen

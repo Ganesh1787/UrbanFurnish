@@ -1,13 +1,9 @@
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer"; 
+import WorkspacePage from '../../components/WorkspacePage';
 
 const TermAndConditionScreen = () => {
     return (
-        <div>
-            <Navigation/>
-             <div className="main1">
-            <h3>Terms & Conditions : </h3>
-            <h5>Personal Information</h5>
+        <WorkspacePage title="Terms & conditions" layout="article">
+            <h2>Personal Information</h2>
             <p>"CUSTOM FURNITURE" is the licensed owner of the brand customfurnitures.in 
                 and the website Customfurniture.in (”The Site”)."CUSTOM FURNITURE"
                  respects your privacy. This Privacy Policy provides succinctly 
@@ -19,8 +15,8 @@ const TermAndConditionScreen = () => {
                  Privacy Policy.
             </p>
             <br/>
-            <h5>Services overview
-</h5>
+            <h2>Services overview
+</h2>
             <p>As part of the registration process on the Site."CUSTOM FURNITURE" 
                 may collect the following personally identifiable information 
                 about you: Name including first and last name, alternate email 
@@ -31,7 +27,7 @@ const TermAndConditionScreen = () => {
                 you access the page and any such browsing information.
 </p>
             <br/>
-            <h5>Eligibility</h5>
+            <h2>Eligibility</h2>
             <p>Services of the Site would be available to only select geographies 
                 in India and abroad. Persons who are “incompetent to contract” 
                 within the meaning of the Indian Contract Act, 1872 including 
@@ -46,8 +42,8 @@ const TermAndConditionScreen = () => {
                 prohibited
 </p>
             <br/>
-            <h5>License & Site access
-</h5>
+            <h2>License & Site access
+</h2>
             <p>"CUSTOM FURNITURE" grants you a limited sub-license to access and make 
                 personal use of this site and not to download (other than page 
                 caching) or modify it, or any portion of it, except with express 
@@ -69,8 +65,7 @@ const TermAndConditionScreen = () => {
                 express written consent of "CUSTOM FURNITURE". Any unauthorized use terminates 
                 the permission or license granted by "CUSTOM FURNITURE"</p>
             <br/>
-        </div>
-        </div>
+        </WorkspacePage>
     );
 }
 export default TermAndConditionScreen

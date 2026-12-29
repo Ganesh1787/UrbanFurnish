@@ -1,7 +1,6 @@
 import { Component } from "react";
 import { Link } from "react-router-dom";
-import Footer from "../../components/Footer"
-import Navigation from "../../components/Navigation"
+import WorkspacePage, { WorkspaceTable } from '../../components/WorkspacePage';
 import ApiSupplierService from "../../services/supplier/ApiSupplierService";
 
 export default class ShowProductsScreen extends Component {
@@ -37,10 +36,8 @@ export default class ShowProductsScreen extends Component {
 
     render(){
         return (
-            <div>
-                <Navigation />
-                <div className="container">
-                <table class="table table-striped" >
+            <WorkspacePage title="My products">
+                <WorkspaceTable label="My products">
                     <thead>
                         <tr>
                         <th scope="col" width="10%">Product id</th>
@@ -70,9 +67,8 @@ export default class ShowProductsScreen extends Component {
                         }
                     </tbody>
                     
-                </table>
-                </div>
-            </div>
+                </WorkspaceTable>
+            </WorkspacePage>
         );
     }
 }

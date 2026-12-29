@@ -27,7 +27,7 @@ import com.app.service.ISupplierService;
 
 @RestController
 @RequestMapping("/supplier")
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "${URBANFURNISH_WEB_ORIGIN:http://localhost:3000}")
 public class SupplierController {
 	@Value("${file.upload-dir}")
     private String FILE;

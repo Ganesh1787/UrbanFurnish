@@ -1,7 +1,5 @@
-import Navigation from "../../components/Navigation";
-import Footer from "../../components/Footer"; 
+import WorkspacePage from '../../components/WorkspacePage';
 import React, { Component } from 'react'
-import Header from "../../components/Header"
 class ProfileScreen extends Component {
 
     constructor(props) {
@@ -65,42 +63,37 @@ class ProfileScreen extends Component {
     
       render(){
         return (
-          <div>
-            <Navigation/>
-            <div className="main">
-          <Header title="!!! User Details !!!" />
-          <br/>
-          <div className="form">
+          <WorkspacePage title="My profile" layout="form">
+          <div className="workspace-form">
           <div className="row mb-3">
-              <label className="col-sm-4 col-form-label">First Name</label>
+              <label htmlFor="workspace-firstName" className="col-sm-4 col-form-label">First Name</label>
               <div className="col-sm-8">
-                  <input type="text" className="form-control" name="firstName" value={this.state.firstName}readOnly/>
+                  <input id="workspace-firstName" type="text" className="form-control" name="firstName" value={this.state.firstName}readOnly/>
               </div>
            </div>
     
            <div className="row mb-3">
-              <label className="col-sm-4 col-form-label">Last Name</label>
+              <label htmlFor="workspace-lastName" className="col-sm-4 col-form-label">Last Name</label>
               <div className="col-sm-8">
-                  <input type="text" className="form-control" name="lastName" value={this.state.lastName} readOnly/>
-              </div>
-           </div>
-    
-           <div class="row mb-3">
-              <label className="col-sm-4 col-form-label">Email</label>
-              <div className="col-sm-8">
-                  <input type="email" className="form-control" name="email" value={this.state.email} readOnly/>
+                  <input id="workspace-lastName" type="text" className="form-control" name="lastName" value={this.state.lastName} readOnly/>
               </div>
            </div>
     
            <div className="row mb-3">
-              <label className="col-sm-4 col-form-label">Phone</label>
+              <label htmlFor="workspace-email" className="col-sm-4 col-form-label">Email</label>
               <div className="col-sm-8">
-                  <input type="text" className="form-control" name="phone" value={this.state.phone} readOnly/>
+                  <input id="workspace-email" type="email" className="form-control" name="email" value={this.state.email} readOnly/>
+              </div>
+           </div>
+    
+           <div className="row mb-3">
+              <label htmlFor="workspace-phone" className="col-sm-4 col-form-label">Phone</label>
+              <div className="col-sm-8">
+                  <input id="workspace-phone" type="text" className="form-control" name="phone" value={this.state.phone} readOnly/>
               </div>
            </div>
           </div>
-        </div>
-          </div>
+          </WorkspacePage>
       )
       }
         

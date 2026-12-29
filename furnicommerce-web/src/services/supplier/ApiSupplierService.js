@@ -1,6 +1,7 @@
 import axios from 'axios';
+import apiOrigin from '../apiOrigin';
 
-const USER_API_BASE_URL = 'http://localhost:8080/supplier';
+const USER_API_BASE_URL = `${apiOrigin}/supplier`;
 
 /**
  * ApiSupplierService

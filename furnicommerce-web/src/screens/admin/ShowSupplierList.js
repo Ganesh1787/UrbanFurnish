@@ -1,6 +1,6 @@
 import {Link} from 'react-router-dom'
 import React, { Component } from 'react'
-import Navigation from "../../components/Navigation";
+import WorkspacePage, { WorkspaceTable } from '../../components/WorkspacePage';
 import ApiCustomerService from "../../services/customer/ApiCustomerService";
 
 class SupplierListScreen extends Component{
@@ -43,11 +43,8 @@ class SupplierListScreen extends Component{
         }
     render() {
     return (
-       <div>
-           <Navigation/>
-            <div className="container">
-        <h2 className="text-center">Supplier List</h2>
-        <table className="table table-striped">
+       <WorkspacePage title="Suppliers">
+        <WorkspaceTable label="Suppliers">
             <thead>
                 <tr>
                     <th>First Name</th>
@@ -79,11 +76,9 @@ class SupplierListScreen extends Component{
                     )
                 }
             </tbody>  
-        </table>
+        </WorkspaceTable>
         <button className="btn btn-dark" onClick={this.addSupplier}>Add Supplier</button>
-    </div>
-    
-       </div>
+       </WorkspacePage>
     );
     }
 }
