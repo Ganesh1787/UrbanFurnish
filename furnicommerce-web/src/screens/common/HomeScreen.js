@@ -34,10 +34,11 @@ const imagePath = (filename) => '/images/' + encodeURIComponent(filename);
 
 class HomeScreen extends Component {
     featuredList = React.createRef();
+    prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     state = {
         activeBanner: 0,
-        rotateBanners: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+        carouselHasFocus: false,
         categories: null,
         products: null,
         categoryError: false,
@@ -56,7 +57,6 @@ class HomeScreen extends Component {
     moveBanner = (step) => {
         this.setState(({ activeBanner }) => ({
             activeBanner: (activeBanner + step + banners.length) % banners.length,
-            rotateBanners: false,
         }));
     };
 
@@ -147,10 +147,11 @@ class HomeScreen extends Component {
 
     render() {
         const {
-            activeBanner, rotateBanners, categories, products,
+            activeBanner, carouselHasFocus, categories, products,
             categoryError, productError, addingProduct, cartFeedback,
             canScrollFeaturedBack, canScrollFeaturedForward,
         } = this.state;
+        const rotateBanners = !this.prefersReducedMotion && !carouselHasFocus;
         const offers = (products || [])
             .filter((product) => product.price > product.finalPrice && product.finalPrice > 0)
             .sort((first, second) => (second.price - second.finalPrice) - (first.price - first.finalPrice))
@@ -166,17 +167,19 @@ class HomeScreen extends Component {
                         aria-label="Furniture collections"
                         aria-roledescription="carousel"
                         onFocus={(event) => {
-                            if (event.target.matches(':focus-visible')
-                                && !event.currentTarget.contains(event.relatedTarget)) {
-                                this.setState({ rotateBanners: false });
+                            if (!event.currentTarget.contains(event.relatedTarget)) {
+                                this.setState({ carouselHasFocus: true });
+                            }
+                        }}
+                        onBlur={(event) => {
+                            if (!event.currentTarget.contains(event.relatedTarget)) {
+                                this.setState({ carouselHasFocus: false });
                             }
                         }}
                     >
                         <Carousel
                             activeIndex={activeBanner}
-                            onSelect={(index, event) => this.setState(event
-                                ? { activeBanner: index, rotateBanners: false }
-                                : { activeBanner: index })}
+                            onSelect={(activeBanner) => this.setState({ activeBanner })}
                             interval={rotateBanners ? 3000 : null}
                             controls={false}
                             indicators={false}
@@ -235,16 +238,9 @@ class HomeScreen extends Component {
                                     key={banner.image}
                                     aria-label={banner.title}
                                     aria-current={index === activeBanner ? 'true' : undefined}
-                                    onClick={() => this.setState({ activeBanner: index, rotateBanners: false })}
+                                    onClick={() => this.setState({ activeBanner: index })}
                                 />
                             ))}
-                            <button
-                                className="storefront-home__rotation"
-                                type="button"
-                                onClick={() => this.setState(({ rotateBanners }) => ({ rotateBanners: !rotateBanners }))}
-                            >
-                                {rotateBanners ? 'Pause' : 'Play'}
-                            </button>
                         </div>
                     </section>
                     <div className="storefront-home__content">
@@ -361,25 +357,23 @@ class HomeScreen extends Component {
                                                 <h3>{product.productName}</h3>
                                             </Link>
                                             <div className="storefront-home__purchase">
-                                                <div>
-                                                    <p className="storefront-home__price">
-                                                        <strong className={savings > 0 ? 'storefront-home__sale-price' : undefined}>
-                                                            {money.format(product.finalPrice)}
-                                                        </strong>
-                                                        {savings > 0 && (
-                                                            <del>{money.format(product.price)}</del>
-                                                        )}
-                                                    </p>
+                                                <p className="storefront-home__price">
+                                                    <strong className={savings > 0 ? 'storefront-home__sale-price' : undefined}>
+                                                        {money.format(product.finalPrice)}
+                                                    </strong>
                                                     {savings > 0 && (
-                                                        <p className="storefront-home__savings">Save {money.format(savings)}</p>
+                                                        <del>{money.format(product.price)}</del>
                                                     )}
-                                                </div>
+                                                </p>
                                                 <AddToCartButton
                                                     productName={product.productName}
                                                     disabled={addingProduct !== null}
                                                     isAdding={addingProduct === product.id}
                                                     onClick={() => this.addProductToCart(product)}
                                                 />
+                                                {savings > 0 && (
+                                                    <p className="storefront-home__savings">Save {money.format(savings)}</p>
+                                                )}
                                             </div>
                                             <div className="storefront-home__feedback" role="status">
                                                 {cartFeedback?.productId === product.id && cartFeedback.message}
