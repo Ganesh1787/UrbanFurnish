@@ -2,13 +2,14 @@ import { Link } from 'react-router-dom';
 import Navigation from './Navigation';
 import './WorkspacePage.css';
 
-export default function WorkspacePage({ title, layout = 'table', children }) {
+export default function WorkspacePage({ title, layout = 'table', actions, children }) {
     return (
         <>
             <Navigation />
             <main className={`workspace-page workspace-page--${layout}`}>
                 <header className="workspace-page__header">
                     <h1>{title}</h1>
+                    {actions}
                 </header>
                 <div className="workspace-page__body">{children}</div>
             </main>
@@ -30,7 +31,7 @@ export function WorkspaceLinks({ label, links }) {
             <ul>
                 {links.map(([text, to]) => (
                     <li key={to}>
-                        <Link to={to}>{text}<span aria-hidden="true">→</span></Link>
+                        <Link to={to}>{text}</Link>
                     </li>
                 ))}
             </ul>

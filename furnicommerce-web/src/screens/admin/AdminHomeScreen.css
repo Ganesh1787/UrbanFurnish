@@ -8,8 +8,8 @@
     --dashboard-pending: #bc934e;
     --dashboard-surface: #fff;
     --dashboard-inset: #f6f5f0;
-    width: min(1320px, calc(100% - 64px));
-    padding: clamp(24px, 4vw, 50px) 0 64px;
+    width: min(1720px, calc(100% - clamp(44px, 6vw, 112px)));
+    padding: clamp(18px, 2.5vw, 40px) 0 64px;
     color: var(--dashboard-ink);
 }
 
@@ -43,7 +43,7 @@
 .admin-metric {
     flex: 1 1 16%;
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
     align-items: baseline;
     gap: 8px;
     min-width: 0;
@@ -59,13 +59,14 @@ a.admin-metric:hover {
     text-decoration: none;
 }
 
+a.admin-metric:hover .admin-metric__label { text-decoration: underline; text-underline-offset: 3px; }
+
 .workspace-page--admin-analytics a.admin-metric:focus-visible {
     outline-color: var(--dashboard-accent);
     outline-offset: -4px;
 }
 
-.admin-metric__arrow { color: var(--dashboard-muted); font-size: .72rem; }
-.admin-metric__label { color: var(--dashboard-muted); font-size: .85rem; font-weight: 500; overflow-wrap: anywhere; }
+.admin-metric__label { color: var(--dashboard-ink); font-size: .925rem; font-weight: 700; overflow-wrap: anywhere; }
 .admin-metric > strong { grid-column: 1 / -1; font-size: clamp(1.65rem, 2.65vw, 2.35rem); font-variant-numeric: tabular-nums; line-height: 1.08; letter-spacing: -.045em; }
 
 .admin-charts { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(250px, 1fr); gap: 20px; }
@@ -161,7 +162,7 @@ a.admin-metric:hover {
 .admin-status--delivered { color: #28583e; background: #e6f0e8; }
 .admin-status--pending { color: #765014; background: #f7efdd; }
 .workspace-page--admin-analytics .workspace-links ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; }
-.workspace-page--admin-analytics .workspace-links a { align-items: center; min-height: 36px; padding: 2px; border: 0; background: none; color: var(--dashboard-muted); font-size: .85rem; }
+.workspace-page--admin-analytics .workspace-links a { align-items: center; min-height: 38px; padding: 2px; border: 0; background: none; color: var(--dashboard-ink); font-size: .925rem; font-weight: 700; }
 .workspace-page--admin-analytics .workspace-links a:hover { color: var(--dashboard-accent); text-decoration: underline; }
 
 @media (max-width: 850px) {

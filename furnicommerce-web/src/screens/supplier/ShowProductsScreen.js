@@ -60,7 +60,7 @@ export default class ShowProductsScreen extends Component {
                                     <td>{product.productName}</td>
                                     <td>{this.state.categoryName}</td>
                                     <td>{product.rating}</td>
-                                    <td><Link to={"/supplier/updateproduct/"+product.id} className="btn4 btn-success">Update Product</Link></td>
+                                    <td><Link to={"/supplier/updateproduct/"+product.id} className="btn workspace-button--secondary">Update product</Link></td>
                                     <td><button className="btn4 btn-danger" onClick={() => this.deleteProduct(product.id)}>Delete Product</button></td>
                                 </tr>
                             ))

@@ -63,9 +63,9 @@
 .delivered-orders__shortcut:hover,
 .delivered-orders__action button:hover,
 .delivered-orders__empty button:hover {
-  border-color: var(--orders-ink);
-  background: var(--orders-ink);
-  color: #fff;
+  border-color: #ced9e8;
+  background: #eff4fa;
+  color: #244f85;
   text-decoration: none;
 }
 

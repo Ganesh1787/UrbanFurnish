@@ -8,6 +8,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import ApiCustomerService from '../services/customer/ApiCustomerService';
 import './Navigation.css';
+import SiteHistoryControls from './SiteHistory';
 
 export const storefrontRooms = {
     home: { label: 'Living room', image: 'urbanfurnish-living-room.jpg', banner: 'urbanfurnish-living-room.jpg', icon: faCouch, position: 0 },
@@ -105,6 +106,7 @@ class Navigation extends Component {
             <header className="Homepage site-header">
                 <nav className="site-nav" aria-label="Main navigation">
                     <div className="site-nav__links">
+                        <SiteHistoryControls />
                         <Link className="site-nav__control site-nav__home" to={homePath}>Home</Link>
                         {isStorefront && (
                             <Dropdown className="site-nav__dropdown">

@@ -107,7 +107,7 @@ export default class AddProductFromSupplierScreen extends Component {
                                             <td>{product.finalPrice}</td>
                                             <td>{product.qty}</td>
 
-                                            <td><button className="btn4 btn-danger" onClick={() => this.addProductFromSupplier(product)}>Add Product</button></td>
+                                            <td><button className="btn" onClick={() => this.addProductFromSupplier(product)}>Add product</button></td>
                                         </tr>
                                     ))
                             }

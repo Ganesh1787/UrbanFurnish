@@ -1,85 +1,77 @@
-import {Link} from 'react-router-dom'
-import React, { Component } from 'react'
+import { Component } from 'react';
+import { Link } from 'react-router-dom';
 import WorkspacePage, { WorkspaceTable } from '../../components/WorkspacePage';
-import ApiCustomerService from "../../services/customer/ApiCustomerService";
+import ApiCustomerService from '../../services/customer/ApiCustomerService';
+import './ShowSupplierList.css';
 
-class SupplierListScreen extends Component{
+export default class SupplierListScreen extends Component {
+    state = { suppliers: [], message: 'Loading suppliers…', deleteError: '' };
 
-    constructor(props) {
-        super(props)
-        this.state = {
-          suppliers:[],
-          message: 'Loading suppliers…'
-      }
-        this.getSupplierList = this.getSupplierList.bind(this);
-        this.addSupplier = this.addSupplier.bind(this);
-    }
-    
     componentDidMount() {
-      this.getSupplierList();
+        this.getSupplierList();
     }
 
     getSupplierList() {
         ApiCustomerService.fetchSupplierList()
-        .then(({ data }) => {
-            if (!Array.isArray(data.result)) {
-                throw new Error('Invalid supplier list');
-            }
-            this.setState({ suppliers: data.result, message: 'No suppliers available.' });
-        })
-        .catch(() => {
-            this.setState({ message: 'Could not load suppliers. Refresh to try again.' });
-        });
+            .then(({ data }) => {
+                if (!Array.isArray(data.result)) throw new Error('Invalid supplier list');
+                this.setState({ suppliers: data.result, message: 'No suppliers available.' });
+            })
+            .catch(() => this.setState({ message: 'Could not load suppliers. Refresh to try again.' }));
     }
 
-    addSupplier() {
-        this.props.history.push('/addSupplier');
-    }
-    deleteSupplier(id){
+    deleteSupplier(id) {
+        this.setState({ deleteError: '' });
         ApiCustomerService.deleteSupplier(id)
-        .then((res) => {
-            window.location.reload();
-         });
-        }
+            .then(({ data }) => {
+                if (data?.status && data.status !== 'OK') throw new Error('Supplier could not be deleted');
+                this.getSupplierList();
+            })
+            .catch(() => this.setState({ deleteError: 'Could not delete the supplier. Please try again.' }));
+    }
+
     render() {
-    return (
-       <WorkspacePage title="Suppliers">
-        <WorkspaceTable label="Suppliers">
-            <thead>
-                <tr>
-                    <th>First Name</th>
-                    <th>Last Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Products</th>
-                    <th>Check Available Products</th>
-                    <th>Address</th>
-                    <th>Delete </th>
-                </tr>
-            </thead>
-            <tbody>
-                {this.state.suppliers.length === 0 && (
-                    <tr><td colSpan={8} role="status">{this.state.message}</td></tr>
-                )}
-                {this.state.suppliers.map(
-                        supplier =>
-                        <tr key={supplier.id}>
-                                <td>{supplier.firstName}</td>
-                                <td>{supplier.lastName}</td>
-                                <td>{supplier.email}</td>
-                                <td >{supplier.phone}</td>
-                                <td><Link to={"/supplier/showproductsbysupplier/"+supplier.id} className="btn btn-warning">Check Products</Link></td>
-                                <td><Link to={"/addproductfromsupplier/"+supplier.id} className="btn btn-warning">Check Available Products</Link></td>
-                                <td><Link to={"/supplieraddress/"+supplier.id} className="btn btn-warning">Address</Link></td>
-                                <td><button className="btn btn-danger" onClick={() => this.deleteSupplier(supplier.id)}>Delete</button></td>
+        const { suppliers, message, deleteError } = this.state;
+        return (
+            <WorkspacePage title="Suppliers" layout="supplier-list"
+                actions={<Link className="btn" to="/addSupplier">Add supplier</Link>}>
+                {deleteError && <p className="workspace-page__notice" role="alert">{deleteError}</p>}
+                <WorkspaceTable label="Suppliers">
+                    <thead>
+                        <tr>
+                            <th scope="col">Supplier</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Phone</th>
+                            <th scope="col">Products</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {suppliers.length === 0 && <tr><td colSpan={5} role="status">{message}</td></tr>}
+                        {suppliers.map(({ id, firstName, lastName, email, phone }) => (
+                            <tr key={id}>
+                                <th scope="row">{firstName} {lastName}</th>
+                                <td>{email}</td>
+                                <td>{phone}</td>
+                                <td>
+                                    <div className="supplier-list__actions">
+                                        <Link className="supplier-list__link" to={`/supplier/showproductsbysupplier/${id}`}>View products</Link>
+                                        <Link className="btn workspace-button--secondary" to={`/addproductfromsupplier/${id}`}>Available to add</Link>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div className="supplier-list__actions">
+                                        <Link className="supplier-list__link" to={`/supplieraddress/${id}`}>Address</Link>
+                                        <button className="btn btn-danger" type="button" onClick={() => this.deleteSupplier(id)}>
+                                            Delete<span className="sr-only"> {firstName} {lastName}</span>
+                                        </button>
+                                    </div>
+                                </td>
                             </tr>
-                    )
-                }
-            </tbody>  
-        </WorkspaceTable>
-        <button className="btn btn-dark" onClick={this.addSupplier}>Add Supplier</button>
-       </WorkspacePage>
-    );
+                        ))}
+                    </tbody>
+                </WorkspaceTable>
+            </WorkspacePage>
+        );
     }
 }
-export default SupplierListScreen

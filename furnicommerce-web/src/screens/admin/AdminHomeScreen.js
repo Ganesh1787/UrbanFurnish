@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import WorkspacePage, { WorkspaceLinks, WorkspaceTable } from '../../components/WorkspacePage';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
@@ -57,7 +55,6 @@ function MetricCard({ metric, value }) {
     const card = (
         <>
             <span className="admin-metric__label">{label}</span>
-            {to && <FontAwesomeIcon className="admin-metric__arrow" icon={faArrowRight} aria-hidden="true" />}
             <strong>{value == null ? '—' : number.format(value)}</strong>
         </>
     );
@@ -91,7 +88,9 @@ function OrderTrend({ orders, error }) {
             {orders && ordersInPeriod === 0 && <p className="admin-panel__empty">No orders in this period.</p>}
             {ordersInPeriod > 0 && (
                 <>
-                    <p className="admin-trend-total" aria-live="polite"><strong>{number.format(ordersInPeriod)}</strong> orders placed</p>
+                    <p className="admin-trend-total" aria-live="polite">
+                        <strong>{number.format(ordersInPeriod)}</strong> {ordersInPeriod === 1 ? 'order placed' : 'orders placed'}
+                    </p>
                     <div className="admin-trend-chart" aria-hidden="true">
                         <ResponsiveContainer width="100%" height={230}>
                             <AreaChart data={trend} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>

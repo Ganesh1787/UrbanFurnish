@@ -2,6 +2,8 @@
     --workspace-line: #dfddd8;
     --workspace-background: #f7f6f3;
     --workspace-muted: #595854;
+    --workspace-action: #244f85;
+    --workspace-action-hover: #193e6b;
     width: min(1240px, calc(100% - 48px));
     min-width: 0;
     margin: 0 auto;
@@ -13,6 +15,11 @@
 .workspace-page--article { max-width: 860px; }
 
 .workspace-page__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
     padding-bottom: 22px;
     margin-bottom: clamp(22px, 4vw, 42px);
     border-bottom: 1px solid var(--workspace-line);
@@ -82,9 +89,9 @@
     justify-content: center;
     min-height: 40px;
     padding: 8px 16px;
-    border: 1px solid #181817;
+    border: 1px solid var(--workspace-action);
     border-radius: 7px;
-    background: #181817;
+    background: var(--workspace-action);
     color: #fff;
     font-size: .875rem;
     font-weight: 650;
@@ -93,8 +100,10 @@
     white-space: normal;
 }
 
-.workspace-page :is(.btn, .btn4):hover:not(:disabled) { background: #3d3c38; color: #fff; }
+.workspace-page :is(.btn, .btn4):hover:not(:disabled) { background: var(--workspace-action-hover); color: #fff; }
 .workspace-page :is(.btn, .btn4):disabled { opacity: .55; cursor: not-allowed; }
+.workspace-page .btn.workspace-button--secondary { border-color: #ced9e8; background: #eff4fa; color: #244f85; }
+.workspace-page .btn.workspace-button--secondary:hover { background: #dfeaf7; color: #193e6b; }
 .workspace-page .btn-danger { color: #8b2720; border-color: #be877e; background: #fff; }
 .workspace-page .btn-danger:hover:not(:disabled) { color: #7f1e16; background: #fff0ed; }
 .workspace-page .help-text { color: var(--workspace-muted); }
