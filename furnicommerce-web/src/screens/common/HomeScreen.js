@@ -4,18 +4,9 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Carousel from 'react-bootstrap/Carousel';
 import { Link } from 'react-router-dom';
 import AddToCartButton from '../../components/AddToCartButton';
-import Navigation from '../../components/Navigation';
+import Navigation, { rememberCategory, storefrontRooms } from '../../components/Navigation';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 import './HomeScreen.css';
-
-const rooms = {
-    home: { label: 'Living room', image: 'urbanfurnish-living-room.jpg', position: 0 },
-    bedroom: { label: 'Bedroom', image: 'Bedroom.jpg', position: 1 },
-    'kitchen&dining': { label: 'Kitchen & dining', image: 'Kitchen&Dining.jpg', position: 2 },
-    kidsroom: { label: 'Kids’ room', image: 'KidsRoom.jpg', position: 3 },
-    office: { label: 'Office', image: 'Office.jpg', position: 4 },
-    homeart: { label: 'Home decor', image: 'HomeArt.jpg', position: 5 },
-};
 
 const banners = [
     { title: 'Furniture for every room', image: 'urbanfurnish-living-room.jpg' },
@@ -48,11 +39,6 @@ class HomeScreen extends Component {
         canScrollFeaturedBack: false,
         canScrollFeaturedForward: false,
     };
-
-    selectCategory(category) {
-        window.localStorage.setItem('category_id', category.id);
-        window.localStorage.setItem('category_name', category.categoryName);
-    }
 
     moveBanner = (step) => {
         this.setState(({ activeBanner }) => ({
@@ -93,7 +79,7 @@ class HomeScreen extends Component {
                 if (!Array.isArray(data.result)) throw new Error();
                 const categories = data.result.map((category) => ({
                     ...category,
-                    ...rooms[category.categoryName.toLowerCase()],
+                    ...storefrontRooms[category.categoryName.toLowerCase()],
                 }));
                 categories.sort((first, second) => (first.position ?? 6) - (second.position ?? 6));
                 this.setState({ categories });
@@ -143,7 +129,7 @@ class HomeScreen extends Component {
 
         return (
             <div className="HomeScreen">
-                <Navigation />
+                <Navigation categories={categories} categoryError={categoryError} />
                 <main className="storefront-home">
                     <h1 className="visually-hidden">UrbanFurnish</h1>
                     <section
@@ -184,7 +170,7 @@ class HomeScreen extends Component {
                                                 <Link
                                                     className="storefront-home__primary"
                                                     to="/product-category"
-                                                    onClick={() => this.selectCategory(category)}
+                                                    onClick={() => rememberCategory(category)}
                                                 >
                                                     Shop {category.label.toLowerCase()} <span aria-hidden="true">→</span>
                                                 </Link>
@@ -240,7 +226,7 @@ class HomeScreen extends Component {
                                             <Link
                                                 className="storefront-home__room"
                                                 to="/product-category"
-                                                onClick={() => this.selectCategory(category)}
+                                                onClick={() => rememberCategory(category)}
                                             >
                                                 <img
                                                     src={imagePath(category.image || category.categoryName + '.jpg')}

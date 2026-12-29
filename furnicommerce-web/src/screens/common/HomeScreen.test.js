@@ -3,7 +3,11 @@ import { MemoryRouter } from 'react-router-dom';
 import ApiCustomerService from '../../services/customer/ApiCustomerService';
 import HomeScreen from './HomeScreen';
 
-jest.mock('../../components/Navigation', () => () => null);
+jest.mock('../../components/Navigation', () => ({
+    __esModule: true,
+    ...jest.requireActual('../../components/Navigation'),
+    default: () => null,
+}));
 jest.mock('../../services/customer/ApiCustomerService', () => ({
     initializeStorefrontCart: jest.fn(),
     fetchAllCategory: jest.fn(),

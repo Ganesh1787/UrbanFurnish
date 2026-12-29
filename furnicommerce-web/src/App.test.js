@@ -6,7 +6,11 @@ import ShowSupplierList from './screens/admin/ShowSupplierList';
 import ProductCategoryScreen from './screens/customer/ProductCategoryScreen';
 import ApiCustomerService from './services/customer/ApiCustomerService';
 
-jest.mock('./components/Navigation', () => () => null);
+jest.mock('./components/Navigation', () => ({
+  __esModule: true,
+  ...jest.requireActual('./components/Navigation'),
+  default: () => null,
+}));
 jest.mock('./services/customer/ApiCustomerService', () => ({
   __esModule: true,
   ...jest.requireActual('./services/customer/ApiCustomerService'),
@@ -15,6 +19,7 @@ jest.mock('./services/customer/ApiCustomerService', () => ({
     fetchSupplierList: jest.fn(),
     editUser: jest.fn(),
     initializeStorefrontCart: jest.fn(),
+    fetchAllCategory: jest.fn(),
     fetchProductsByCategoryId: jest.fn(),
     sortProductsByLowToHigh: jest.fn(),
     addProductToStorefrontCart: jest.fn(),
@@ -27,6 +32,9 @@ function renderCategory() {
   localStorage.setItem('category_id', '2');
   localStorage.setItem('category_name', 'Office');
   ApiCustomerService.fetchProductsByCategoryId.mockResolvedValue({ data: { result: [catalogProduct] } });
+  ApiCustomerService.fetchAllCategory.mockResolvedValue({
+    data: { result: [{ id: 1, categoryName: 'Home' }, { id: 2, categoryName: 'Office' }] },
+  });
   render(
     <MemoryRouter initialEntries={['/product-category']}>
       <Route path="/product-category" component={ProductCategoryScreen} />
@@ -34,6 +42,32 @@ function renderCategory() {
     </MemoryRouter>
   );
 }
+
+test('category tabs switch the collection and price and offer filters use actual prices', async () => {
+  renderCategory();
+  expect(await screen.findByRole('link', { name: 'Oak chair' })).toBeInTheDocument();
+  fireEvent.change(screen.getByRole('spinbutton', { name: 'Max price (₹)' }), { target: { value: '7000' } });
+  expect(screen.getByText('No products match these filters.')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+  expect(screen.getByRole('link', { name: 'Oak chair' })).toBeInTheDocument();
+
+  ApiCustomerService.fetchProductsByCategoryId.mockResolvedValue({
+    data: { result: [
+      { ...catalogProduct, id: 8, productName: 'Sofa' },
+      { ...catalogProduct, id: 9, productName: 'Coffee table', price: 7500 },
+    ] },
+  });
+  const livingRoom = screen.getByRole('button', { name: 'Living room' });
+  fireEvent.click(livingRoom);
+  expect(await screen.findByRole('heading', { name: 'Living room' })).toBeInTheDocument();
+  expect(livingRoom).toHaveAttribute('aria-pressed', 'true');
+  expect(localStorage.getItem('category_id')).toBe('1');
+  expect(await screen.findByRole('link', { name: 'Coffee table' })).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('checkbox', { name: 'On offer' }));
+  expect(screen.getByRole('link', { name: 'Sofa' })).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Coffee table' })).not.toBeInTheDocument();
+});
 
 test('the category screen sorts products and retains the product details route', async () => {
   const lessExpensive = { ...catalogProduct, id: 10, productName: 'Side chair', finalPrice: 5000 };
